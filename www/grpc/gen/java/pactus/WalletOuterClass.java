@@ -27868,6 +27868,16 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
      * @return The updatedAt.
      */
     long getUpdatedAt();
+
+    /**
+     * <pre>
+     * Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+     * </pre>
+     *
+     * <code>uint32 block_time = 16 [json_name = "blockTime"];</code>
+     * @return The blockTime.
+     */
+    int getBlockTime();
   }
   /**
    * <pre>
@@ -28342,6 +28352,21 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
       return updatedAt_;
     }
 
+    public static final int BLOCK_TIME_FIELD_NUMBER = 16;
+    private int blockTime_ = 0;
+    /**
+     * <pre>
+     * Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+     * </pre>
+     *
+     * <code>uint32 block_time = 16 [json_name = "blockTime"];</code>
+     * @return The blockTime.
+     */
+    @java.lang.Override
+    public int getBlockTime() {
+      return blockTime_;
+    }
+
     private byte memoizedIsInitialized = -1;
     @java.lang.Override
     public final boolean isInitialized() {
@@ -28400,6 +28425,9 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
       }
       if (updatedAt_ != 0L) {
         output.writeInt64(15, updatedAt_);
+      }
+      if (blockTime_ != 0) {
+        output.writeUInt32(16, blockTime_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -28460,6 +28488,10 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
         size += com.google.protobuf.CodedOutputStream
           .computeInt64Size(15, updatedAt_);
       }
+      if (blockTime_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeUInt32Size(16, blockTime_);
+      }
       return size;
     }
     @java.lang.Override
@@ -28511,6 +28543,8 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
           != other.getCreatedAt()) return false;
       if (getUpdatedAt()
           != other.getUpdatedAt()) return false;
+      if (getBlockTime()
+          != other.getBlockTime()) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -28557,6 +28591,8 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
       hash = (37 * hash) + UPDATED_AT_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
           getUpdatedAt());
+      hash = (37 * hash) + BLOCK_TIME_FIELD_NUMBER;
+      hash = (53 * hash) + getBlockTime();
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
       return hash;
@@ -28707,6 +28743,7 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
         comment_ = "";
         createdAt_ = 0L;
         updatedAt_ = 0L;
+        blockTime_ = 0;
         return this;
       }
 
@@ -28785,6 +28822,9 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
         if (((from_bitField0_ & 0x00004000) != 0)) {
           result.updatedAt_ = updatedAt_;
         }
+        if (((from_bitField0_ & 0x00008000) != 0)) {
+          result.blockTime_ = blockTime_;
+        }
       }
 
       @java.lang.Override
@@ -28853,6 +28893,9 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
         }
         if (other.getUpdatedAt() != 0L) {
           setUpdatedAt(other.getUpdatedAt());
+        }
+        if (other.getBlockTime() != 0) {
+          setBlockTime(other.getBlockTime());
         }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
@@ -28953,6 +28996,11 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
                 bitField0_ |= 0x00004000;
                 break;
               } // case 120
+              case 128: {
+                blockTime_ = input.readUInt32();
+                bitField0_ |= 0x00008000;
+                break;
+              } // case 128
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -29950,6 +29998,50 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
       public Builder clearUpdatedAt() {
         bitField0_ = (bitField0_ & ~0x00004000);
         updatedAt_ = 0L;
+        onChanged();
+        return this;
+      }
+
+      private int blockTime_ ;
+      /**
+       * <pre>
+       * Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+       * </pre>
+       *
+       * <code>uint32 block_time = 16 [json_name = "blockTime"];</code>
+       * @return The blockTime.
+       */
+      @java.lang.Override
+      public int getBlockTime() {
+        return blockTime_;
+      }
+      /**
+       * <pre>
+       * Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+       * </pre>
+       *
+       * <code>uint32 block_time = 16 [json_name = "blockTime"];</code>
+       * @param value The blockTime to set.
+       * @return This builder for chaining.
+       */
+      public Builder setBlockTime(int value) {
+
+        blockTime_ = value;
+        bitField0_ |= 0x00008000;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+       * </pre>
+       *
+       * <code>uint32 block_time = 16 [json_name = "blockTime"];</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearBlockTime() {
+        bitField0_ = (bitField0_ & ~0x00008000);
+        blockTime_ = 0;
         onChanged();
         return this;
       }
@@ -36476,7 +36568,7 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
       "Name\022!\n\014old_password\030\002 \001(\tR\013oldPassword\022" +
       "!\n\014new_password\030\003 \001(\tR\013newPassword\"9\n\026Up" +
       "datePasswordResponse\022\037\n\013wallet_name\030\001 \001(" +
-      "\tR\nwalletName\"\333\003\n\025WalletTransactionInfo\022" +
+      "\tR\nwalletName\"\372\003\n\025WalletTransactionInfo\022" +
       "\016\n\002no\030\001 \001(\003R\002no\022\023\n\005tx_id\030\002 \001(\tR\004txId\022\026\n\006" +
       "sender\030\003 \001(\tR\006sender\022\032\n\010receiver\030\004 \001(\tR\010" +
       "receiver\0221\n\tdirection\030\005 \001(\0162\023.pactus.TxD" +
@@ -36488,78 +36580,79 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
       "ayloadTypeR\013payloadType\022\022\n\004data\030\014 \001(\014R\004d" +
       "ata\022\030\n\007comment\030\r \001(\tR\007comment\022\035\n\ncreated" +
       "_at\030\016 \001(\003R\tcreatedAt\022\035\n\nupdated_at\030\017 \001(\003" +
-      "R\tupdatedAt\"\261\001\n\027ListTransactionsRequest\022" +
-      "\037\n\013wallet_name\030\001 \001(\tR\nwalletName\022\030\n\007addr" +
-      "ess\030\002 \001(\tR\007address\0221\n\tdirection\030\003 \001(\0162\023." +
-      "pactus.TxDirectionR\tdirection\022\024\n\005count\030\004" +
-      " \001(\005R\005count\022\022\n\004skip\030\005 \001(\005R\004skip\"l\n\030ListT" +
-      "ransactionsResponse\022\037\n\013wallet_name\030\001 \001(\t" +
-      "R\nwalletName\022/\n\003txs\030\002 \003(\0132\035.pactus.Walle" +
-      "tTransactionInfoR\003txs\"O\n\024SetDefaultFeeRe" +
-      "quest\022\037\n\013wallet_name\030\001 \001(\tR\nwalletName\022\026" +
-      "\n\006amount\030\002 \001(\003R\006amount\"8\n\025SetDefaultFeeR" +
-      "esponse\022\037\n\013wallet_name\030\001 \001(\tR\nwalletName" +
-      "\"Q\n\022GetMnemonicRequest\022\037\n\013wallet_name\030\001 " +
-      "\001(\tR\nwalletName\022\032\n\010password\030\002 \001(\tR\010passw" +
-      "ord\"1\n\023GetMnemonicResponse\022\032\n\010mnemonic\030\001" +
-      " \001(\tR\010mnemonic\"m\n\024GetPrivateKeyRequest\022\037" +
-      "\n\013wallet_name\030\001 \001(\tR\nwalletName\022\032\n\010passw" +
-      "ord\030\002 \001(\tR\010password\022\030\n\007address\030\003 \001(\tR\007ad" +
-      "dress\"8\n\025GetPrivateKeyResponse\022\037\n\013privat" +
-      "e_key\030\001 \001(\tR\nprivateKey*\220\001\n\013AddressType\022" +
-      "\031\n\025ADDRESS_TYPE_TREASURY\020\000\022\032\n\026ADDRESS_TY" +
-      "PE_VALIDATOR\020\001\022\024\n\020ADDRESS_TYPE_BLS\020\002\022\030\n\024" +
-      "ADDRESS_TYPE_ED25519\020\003\022\032\n\026ADDRESS_TYPE_S" +
-      "ECP256K1\020\004*Y\n\013TxDirection\022\024\n\020TX_DIRECTIO" +
-      "N_ANY\020\000\022\031\n\025TX_DIRECTION_INCOMING\020\001\022\031\n\025TX" +
-      "_DIRECTION_OUTGOING\020\002*}\n\021TransactionStat" +
-      "us\022\036\n\032TRANSACTION_STATUS_PENDING\020\000\022 \n\034TR" +
-      "ANSACTION_STATUS_CONFIRMED\020\001\022&\n\031TRANSACT" +
-      "ION_STATUS_FAILED\020\377\377\377\377\377\377\377\377\377\0012\211\r\n\006Wallet\022" +
-      "I\n\014CreateWallet\022\033.pactus.CreateWalletReq" +
-      "uest\032\034.pactus.CreateWalletResponse\022L\n\rRe" +
-      "storeWallet\022\034.pactus.RestoreWalletReques" +
-      "t\032\035.pactus.RestoreWalletResponse\022L\n\rMigr" +
-      "ateWallet\022\034.pactus.MigrateWalletRequest\032" +
-      "\035.pactus.MigrateWalletResponse\022C\n\nLoadWa" +
-      "llet\022\031.pactus.LoadWalletRequest\032\032.pactus" +
-      ".LoadWalletResponse\022I\n\014UnloadWallet\022\033.pa" +
-      "ctus.UnloadWalletRequest\032\034.pactus.Unload" +
-      "WalletResponse\022F\n\013ListWallets\022\032.pactus.L" +
-      "istWalletsRequest\032\033.pactus.ListWalletsRe" +
-      "sponse\022L\n\rGetWalletInfo\022\034.pactus.GetWall" +
-      "etInfoRequest\032\035.pactus.GetWalletInfoResp" +
-      "onse\022O\n\016UpdatePassword\022\035.pactus.UpdatePa" +
-      "sswordRequest\032\036.pactus.UpdatePasswordRes" +
-      "ponse\022R\n\017GetTotalBalance\022\036.pactus.GetTot" +
-      "alBalanceRequest\032\037.pactus.GetTotalBalanc" +
-      "eResponse\022L\n\rGetTotalStake\022\034.pactus.GetT" +
-      "otalStakeRequest\032\035.pactus.GetTotalStakeR" +
-      "esponse\022^\n\023GetValidatorAddress\022\".pactus." +
-      "GetValidatorAddressRequest\032#.pactus.GetV" +
-      "alidatorAddressResponse\022O\n\016GetAddressInf" +
-      "o\022\035.pactus.GetAddressInfoRequest\032\036.pactu" +
-      "s.GetAddressInfoResponse\022R\n\017SetAddressLa" +
-      "bel\022\036.pactus.SetAddressLabelRequest\032\037.pa" +
-      "ctus.SetAddressLabelResponse\022L\n\rGetNewAd" +
-      "dress\022\034.pactus.GetNewAddressRequest\032\035.pa" +
-      "ctus.GetNewAddressResponse\022L\n\rListAddres" +
-      "ses\022\034.pactus.ListAddressesRequest\032\035.pact" +
-      "us.ListAddressesResponse\022F\n\013SignMessage\022" +
-      "\032.pactus.SignMessageRequest\032\033.pactus.Sig" +
-      "nMessageResponse\022[\n\022SignRawTransaction\022!" +
-      ".pactus.SignRawTransactionRequest\032\".pact" +
-      "us.SignRawTransactionResponse\022U\n\020ListTra" +
-      "nsactions\022\037.pactus.ListTransactionsReque" +
-      "st\032 .pactus.ListTransactionsResponse\022L\n\r" +
-      "SetDefaultFee\022\034.pactus.SetDefaultFeeRequ" +
-      "est\032\035.pactus.SetDefaultFeeResponse\022F\n\013Ge" +
-      "tMnemonic\022\032.pactus.GetMnemonicRequest\032\033." +
-      "pactus.GetMnemonicResponse\022L\n\rGetPrivate" +
-      "Key\022\034.pactus.GetPrivateKeyRequest\032\035.pact" +
-      "us.GetPrivateKeyResponseB:\n\006pactusZ0gith" +
-      "ub.com/pactus-project/pactus/www/grpc/pa" +
-      "ctusb\006proto3"
+      "R\tupdatedAt\022\035\n\nblock_time\030\020 \001(\rR\tblockTi" +
+      "me\"\261\001\n\027ListTransactionsRequest\022\037\n\013wallet" +
+      "_name\030\001 \001(\tR\nwalletName\022\030\n\007address\030\002 \001(\t" +
+      "R\007address\0221\n\tdirection\030\003 \001(\0162\023.pactus.Tx" +
+      "DirectionR\tdirection\022\024\n\005count\030\004 \001(\005R\005cou" +
+      "nt\022\022\n\004skip\030\005 \001(\005R\004skip\"l\n\030ListTransactio" +
+      "nsResponse\022\037\n\013wallet_name\030\001 \001(\tR\nwalletN" +
+      "ame\022/\n\003txs\030\002 \003(\0132\035.pactus.WalletTransact" +
+      "ionInfoR\003txs\"O\n\024SetDefaultFeeRequest\022\037\n\013" +
+      "wallet_name\030\001 \001(\tR\nwalletName\022\026\n\006amount\030" +
+      "\002 \001(\003R\006amount\"8\n\025SetDefaultFeeResponse\022\037" +
+      "\n\013wallet_name\030\001 \001(\tR\nwalletName\"Q\n\022GetMn" +
+      "emonicRequest\022\037\n\013wallet_name\030\001 \001(\tR\nwall" +
+      "etName\022\032\n\010password\030\002 \001(\tR\010password\"1\n\023Ge" +
+      "tMnemonicResponse\022\032\n\010mnemonic\030\001 \001(\tR\010mne" +
+      "monic\"m\n\024GetPrivateKeyRequest\022\037\n\013wallet_" +
+      "name\030\001 \001(\tR\nwalletName\022\032\n\010password\030\002 \001(\t" +
+      "R\010password\022\030\n\007address\030\003 \001(\tR\007address\"8\n\025" +
+      "GetPrivateKeyResponse\022\037\n\013private_key\030\001 \001" +
+      "(\tR\nprivateKey*\220\001\n\013AddressType\022\031\n\025ADDRES" +
+      "S_TYPE_TREASURY\020\000\022\032\n\026ADDRESS_TYPE_VALIDA" +
+      "TOR\020\001\022\024\n\020ADDRESS_TYPE_BLS\020\002\022\030\n\024ADDRESS_T" +
+      "YPE_ED25519\020\003\022\032\n\026ADDRESS_TYPE_SECP256K1\020" +
+      "\004*Y\n\013TxDirection\022\024\n\020TX_DIRECTION_ANY\020\000\022\031" +
+      "\n\025TX_DIRECTION_INCOMING\020\001\022\031\n\025TX_DIRECTIO" +
+      "N_OUTGOING\020\002*}\n\021TransactionStatus\022\036\n\032TRA" +
+      "NSACTION_STATUS_PENDING\020\000\022 \n\034TRANSACTION" +
+      "_STATUS_CONFIRMED\020\001\022&\n\031TRANSACTION_STATU" +
+      "S_FAILED\020\377\377\377\377\377\377\377\377\377\0012\211\r\n\006Wallet\022I\n\014Create" +
+      "Wallet\022\033.pactus.CreateWalletRequest\032\034.pa" +
+      "ctus.CreateWalletResponse\022L\n\rRestoreWall" +
+      "et\022\034.pactus.RestoreWalletRequest\032\035.pactu" +
+      "s.RestoreWalletResponse\022L\n\rMigrateWallet" +
+      "\022\034.pactus.MigrateWalletRequest\032\035.pactus." +
+      "MigrateWalletResponse\022C\n\nLoadWallet\022\031.pa" +
+      "ctus.LoadWalletRequest\032\032.pactus.LoadWall" +
+      "etResponse\022I\n\014UnloadWallet\022\033.pactus.Unlo" +
+      "adWalletRequest\032\034.pactus.UnloadWalletRes" +
+      "ponse\022F\n\013ListWallets\022\032.pactus.ListWallet" +
+      "sRequest\032\033.pactus.ListWalletsResponse\022L\n" +
+      "\rGetWalletInfo\022\034.pactus.GetWalletInfoReq" +
+      "uest\032\035.pactus.GetWalletInfoResponse\022O\n\016U" +
+      "pdatePassword\022\035.pactus.UpdatePasswordReq" +
+      "uest\032\036.pactus.UpdatePasswordResponse\022R\n\017" +
+      "GetTotalBalance\022\036.pactus.GetTotalBalance" +
+      "Request\032\037.pactus.GetTotalBalanceResponse" +
+      "\022L\n\rGetTotalStake\022\034.pactus.GetTotalStake" +
+      "Request\032\035.pactus.GetTotalStakeResponse\022^" +
+      "\n\023GetValidatorAddress\022\".pactus.GetValida" +
+      "torAddressRequest\032#.pactus.GetValidatorA" +
+      "ddressResponse\022O\n\016GetAddressInfo\022\035.pactu" +
+      "s.GetAddressInfoRequest\032\036.pactus.GetAddr" +
+      "essInfoResponse\022R\n\017SetAddressLabel\022\036.pac" +
+      "tus.SetAddressLabelRequest\032\037.pactus.SetA" +
+      "ddressLabelResponse\022L\n\rGetNewAddress\022\034.p" +
+      "actus.GetNewAddressRequest\032\035.pactus.GetN" +
+      "ewAddressResponse\022L\n\rListAddresses\022\034.pac" +
+      "tus.ListAddressesRequest\032\035.pactus.ListAd" +
+      "dressesResponse\022F\n\013SignMessage\022\032.pactus." +
+      "SignMessageRequest\032\033.pactus.SignMessageR" +
+      "esponse\022[\n\022SignRawTransaction\022!.pactus.S" +
+      "ignRawTransactionRequest\032\".pactus.SignRa" +
+      "wTransactionResponse\022U\n\020ListTransactions" +
+      "\022\037.pactus.ListTransactionsRequest\032 .pact" +
+      "us.ListTransactionsResponse\022L\n\rSetDefaul" +
+      "tFee\022\034.pactus.SetDefaultFeeRequest\032\035.pac" +
+      "tus.SetDefaultFeeResponse\022F\n\013GetMnemonic" +
+      "\022\032.pactus.GetMnemonicRequest\032\033.pactus.Ge" +
+      "tMnemonicResponse\022L\n\rGetPrivateKey\022\034.pac" +
+      "tus.GetPrivateKeyRequest\032\035.pactus.GetPri" +
+      "vateKeyResponseB:\n\006pactusZ0github.com/pa" +
+      "ctus-project/pactus/www/grpc/pactusb\006pro" +
+      "to3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -36781,7 +36874,7 @@ public final class WalletOuterClass extends com.google.protobuf.GeneratedFile {
     internal_static_pactus_WalletTransactionInfo_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_pactus_WalletTransactionInfo_descriptor,
-        new java.lang.String[] { "No", "TxId", "Sender", "Receiver", "Direction", "Amount", "Fee", "Memo", "Status", "BlockHeight", "PayloadType", "Data", "Comment", "CreatedAt", "UpdatedAt", });
+        new java.lang.String[] { "No", "TxId", "Sender", "Receiver", "Direction", "Amount", "Fee", "Memo", "Status", "BlockHeight", "PayloadType", "Data", "Comment", "CreatedAt", "UpdatedAt", "BlockTime", });
     internal_static_pactus_ListTransactionsRequest_descriptor =
       getDescriptor().getMessageType(36);
     internal_static_pactus_ListTransactionsRequest_fieldAccessorTable = new

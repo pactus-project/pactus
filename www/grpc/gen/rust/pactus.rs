@@ -1915,6 +1915,9 @@ pub struct WalletTransactionInfo {
     /// Unix timestamp of when the transaction was last updated.
     #[prost(int64, tag="15")]
     pub updated_at: i64,
+    /// Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+    #[prost(uint32, tag="16")]
+    pub block_time: u32,
 }
 /// Request message for listing transactions of a wallet, optionally filtered by a specific address.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

@@ -16,7 +16,7 @@ import (
 	amount "github.com/pactus-project/pactus/types/amount"
 	types0 "github.com/pactus-project/pactus/wallet/types"
 	vault "github.com/pactus-project/pactus/wallet/vault"
-	"go.uber.org/mock/gomock"
+	gomock "go.uber.org/mock/gomock"
 )
 
 // MockWalletStorage is a mock of WalletStorage interface.
@@ -259,17 +259,17 @@ func (mr *MockWalletStorageMockRecorder) UpdateAddress(info any) *gomock.Call {
 }
 
 // UpdateTransactionStatus mocks base method.
-func (m *MockWalletStorage) UpdateTransactionStatus(no int64, status types0.TransactionStatus, blockHeight types.Height) error {
+func (m *MockWalletStorage) UpdateTransactionStatus(no int64, status types0.TransactionStatus, blockHeight types.Height, blockTime uint32) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateTransactionStatus", no, status, blockHeight)
+	ret := m.ctrl.Call(m, "UpdateTransactionStatus", no, status, blockHeight, blockTime)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // UpdateTransactionStatus indicates an expected call of UpdateTransactionStatus.
-func (mr *MockWalletStorageMockRecorder) UpdateTransactionStatus(no, status, blockHeight any) *gomock.Call {
+func (mr *MockWalletStorageMockRecorder) UpdateTransactionStatus(no, status, blockHeight, blockTime any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateTransactionStatus", reflect.TypeOf((*MockWalletStorage)(nil).UpdateTransactionStatus), no, status, blockHeight)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateTransactionStatus", reflect.TypeOf((*MockWalletStorage)(nil).UpdateTransactionStatus), no, status, blockHeight, blockTime)
 }
 
 // UpdateVault mocks base method.

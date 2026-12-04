@@ -22,7 +22,7 @@ func TestOfflineProvider(t *testing.T) {
 	_, err = prov.GetValidator(ts.RandValAddress().String())
 	require.ErrorIs(t, err, offline.ErrOffline)
 
-	_, _, err = prov.GetTransaction(ts.RandHash().String())
+	_, _, _, err = prov.GetTransaction(ts.RandHash().String())
 	require.ErrorIs(t, err, offline.ErrOffline)
 
 	_, err = prov.SendTx(ts.GenerateTestTransferTx())

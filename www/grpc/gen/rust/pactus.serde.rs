@@ -17339,6 +17339,9 @@ impl serde::Serialize for WalletTransactionInfo {
         if self.updated_at != 0 {
             len += 1;
         }
+        if self.block_time != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("pactus.WalletTransactionInfo", len)?;
         if self.no != 0 {
             #[allow(clippy::needless_borrow)]
@@ -17403,6 +17406,9 @@ impl serde::Serialize for WalletTransactionInfo {
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("updatedAt", ToString::to_string(&self.updated_at).as_str())?;
         }
+        if self.block_time != 0 {
+            struct_ser.serialize_field("blockTime", &self.block_time)?;
+        }
         struct_ser.end()
     }
 }
@@ -17433,6 +17439,8 @@ impl<'de> serde::Deserialize<'de> for WalletTransactionInfo {
             "createdAt",
             "updated_at",
             "updatedAt",
+            "block_time",
+            "blockTime",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -17452,6 +17460,7 @@ impl<'de> serde::Deserialize<'de> for WalletTransactionInfo {
             Comment,
             CreatedAt,
             UpdatedAt,
+            BlockTime,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -17488,6 +17497,7 @@ impl<'de> serde::Deserialize<'de> for WalletTransactionInfo {
                             "comment" => Ok(GeneratedField::Comment),
                             "createdAt" | "created_at" => Ok(GeneratedField::CreatedAt),
                             "updatedAt" | "updated_at" => Ok(GeneratedField::UpdatedAt),
+                            "blockTime" | "block_time" => Ok(GeneratedField::BlockTime),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -17522,6 +17532,7 @@ impl<'de> serde::Deserialize<'de> for WalletTransactionInfo {
                 let mut comment__ = None;
                 let mut created_at__ = None;
                 let mut updated_at__ = None;
+                let mut block_time__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::No => {
@@ -17628,6 +17639,14 @@ impl<'de> serde::Deserialize<'de> for WalletTransactionInfo {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::BlockTime => {
+                            if block_time__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("blockTime"));
+                            }
+                            block_time__ =
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
                     }
                 }
                 Ok(WalletTransactionInfo {
@@ -17646,6 +17665,7 @@ impl<'de> serde::Deserialize<'de> for WalletTransactionInfo {
                     comment: comment__.unwrap_or_default(),
                     created_at: created_at__.unwrap_or_default(),
                     updated_at: updated_at__.unwrap_or_default(),
+                    block_time: block_time__.unwrap_or_default(),
                 })
             }
         }

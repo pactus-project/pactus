@@ -1404,8 +1404,8 @@
           "properties": {"wallet_name": { "type": "string" },"txs": {
   "type": "array",
   "items": {
-  "type": "object","required": ["no","tx_id","sender","receiver","direction","amount","fee","memo","status","block_height","payload_type","data","comment","created_at","updated_at"],
-  "properties": {"no": { "type": "integer" },"tx_id": { "type": "string" },"sender": { "type": "string" },"receiver": { "type": "string" },"direction": { "type": "integer" },"amount": { "type": "integer" },"fee": { "type": "integer" },"memo": { "type": "string" },"status": { "type": "integer" },"block_height": { "type": "integer" },"payload_type": { "type": "integer" },"data": { "type": "string" },"comment": { "type": "string" },"created_at": { "type": "integer" },"updated_at": { "type": "integer" }}
+  "type": "object","required": ["no","tx_id","sender","receiver","direction","amount","fee","memo","status","block_height","payload_type","data","comment","created_at","updated_at","block_time"],
+  "properties": {"no": { "type": "integer" },"tx_id": { "type": "string" },"sender": { "type": "string" },"receiver": { "type": "string" },"direction": { "type": "integer" },"amount": { "type": "integer" },"fee": { "type": "integer" },"memo": { "type": "string" },"status": { "type": "integer" },"block_height": { "type": "integer" },"payload_type": { "type": "integer" },"data": { "type": "string" },"comment": { "type": "string" },"created_at": { "type": "integer" },"updated_at": { "type": "integer" },"block_time": { "type": "integer" }}
 }
 }}
           }

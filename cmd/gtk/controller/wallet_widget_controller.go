@@ -104,7 +104,10 @@ func (c *WalletWidgetController) BuildView(ctx context.Context, nav *Navigator) 
 			})
 		gtkutil.ColumnViewAppendTextColumnEx(c.view.ColViewTransactions, "Time", 0, false, "",
 			func(row transactionRow) string {
-				return gtkutil.FormatTimeAgo(row.trx.CreatedAt)
+				if row.trx.GetStatus() == pactus.TransactionStatus_TRANSACTION_STATUS_CONFIRMED {
+					return gtkutil.FormatTimeAgo(int64(row.trx.GetBlockTime()))
+				}
+				return gtkutil.FormatTimeAgo(row.trx.GetCreatedAt())
 			})
 		gtkutil.ColumnViewAppendAddressColumn(c.view.ColViewTransactions, "ID", func(row transactionRow) string {
 			return row.trx.TxId

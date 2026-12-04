@@ -2708,6 +2708,7 @@ class WalletTransactionInfo extends $pb.GeneratedMessage {
     $core.String? comment,
     $fixnum.Int64? createdAt,
     $fixnum.Int64? updatedAt,
+    $core.int? blockTime,
   }) {
     final result = WalletTransactionInfo._();
     if (no != null) result.no = no;
@@ -2725,6 +2726,7 @@ class WalletTransactionInfo extends $pb.GeneratedMessage {
     if (comment != null) result.comment = comment;
     if (createdAt != null) result.createdAt = createdAt;
     if (updatedAt != null) result.updatedAt = updatedAt;
+    if (blockTime != null) result.blockTime = blockTime;
     return result;
   }
 
@@ -2761,6 +2763,7 @@ class WalletTransactionInfo extends $pb.GeneratedMessage {
     ..aOS(13, _omitFieldNames ? '' : 'comment')
     ..aInt64(14, _omitFieldNames ? '' : 'createdAt')
     ..aInt64(15, _omitFieldNames ? '' : 'updatedAt')
+    ..aI(16, _omitFieldNames ? '' : 'blockTime', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2936,6 +2939,16 @@ class WalletTransactionInfo extends $pb.GeneratedMessage {
   $core.bool hasUpdatedAt() => $_has(14);
   @$pb.TagNumber(15)
   void clearUpdatedAt() => $_clearField(15);
+
+  /// Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+  @$pb.TagNumber(16)
+  $core.int get blockTime => $_getIZ(15);
+  @$pb.TagNumber(16)
+  set blockTime($core.int value) => $_setUnsignedInt32(15, value);
+  @$pb.TagNumber(16)
+  $core.bool hasBlockTime() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearBlockTime() => $_clearField(16);
 }
 
 /// Request message for listing transactions of a wallet, optionally filtered by a specific address.

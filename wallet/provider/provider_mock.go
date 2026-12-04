@@ -16,7 +16,7 @@ import (
 	account "github.com/pactus-project/pactus/types/account"
 	tx "github.com/pactus-project/pactus/types/tx"
 	validator "github.com/pactus-project/pactus/types/validator"
-	"go.uber.org/mock/gomock"
+	gomock "go.uber.org/mock/gomock"
 )
 
 // MockWalletProvider is a mock of WalletProvider interface.
@@ -87,13 +87,14 @@ func (mr *MockWalletProviderMockRecorder) GetAccount(addrStr any) *gomock.Call {
 }
 
 // GetTransaction mocks base method.
-func (m *MockWalletProvider) GetTransaction(txID string) (*tx.Tx, types.Height, error) {
+func (m *MockWalletProvider) GetTransaction(txID string) (*tx.Tx, types.Height, uint32, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetTransaction", txID)
 	ret0, _ := ret[0].(*tx.Tx)
 	ret1, _ := ret[1].(types.Height)
-	ret2, _ := ret[2].(error)
-	return ret0, ret1, ret2
+	ret2, _ := ret[2].(uint32)
+	ret3, _ := ret[3].(error)
+	return ret0, ret1, ret2, ret3
 }
 
 // GetTransaction indicates an expected call of GetTransaction.

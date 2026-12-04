@@ -32,6 +32,7 @@ const (
 			memo 			TEXT NOT NULL DEFAULT '',
 			status 			INTEGER NOT NULL,      -- status: failed=-1, pending=0, confirmed=1
 			block_height 	INTEGER NOT NULL,
+			block_time 	INTEGER NOT NULL DEFAULT 0,
 			payload_type 	INTEGER NOT NULL,
 			data 			BLOB NOT NULL DEFAULT X'',
 			comment 		TEXT NOT NULL DEFAULT '',
@@ -107,16 +108,16 @@ const (
 	// Transaction table operations.
 	insertTransactionSQL = `
 		INSERT INTO transactions (tx_id, sender, receiver, direction, amount, fee, memo,
-			status, block_height, payload_type, data, comment)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+			status, block_height, block_time, payload_type, data, comment)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 	updateTransactionStatusSQL = `
-		UPDATE transactions SET status = ?, block_height = ?
+		UPDATE transactions SET status = ?, block_height = ?, block_time = ?
 		WHERE tx_id = (SELECT tx_id FROM transactions WHERE no = ?)`
 
 	selectTransactionByNoSQL = `
 		SELECT
-			no, tx_id, sender, receiver, direction, amount, fee, memo, status, block_height, payload_type,
+			no, tx_id, sender, receiver, direction, amount, fee, memo, status, block_height, block_time, payload_type,
 			data, comment, created_at, updated_at
 		FROM transactions
 		WHERE no = ?
@@ -127,7 +128,7 @@ const (
 
 	selectPendingTransactionsSQL = `
 		SELECT
-		no, tx_id, sender, receiver, direction, amount, fee, memo, status, block_height, payload_type,
+		no, tx_id, sender, receiver, direction, amount, fee, memo, status, block_height, block_time, payload_type,
 		data, comment, created_at, updated_at
 		FROM transactions WHERE status = ?
 		ORDER BY no DESC`

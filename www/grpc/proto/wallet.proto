@@ -454,6 +454,8 @@ message WalletTransactionInfo {
   int64 created_at = 14;
   // Unix timestamp of when the transaction was last updated.
   int64 updated_at = 15;
+  // Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+  uint32 block_time = 16;
 }
 
 // Request message for listing transactions of a wallet, optionally filtered by a specific address.

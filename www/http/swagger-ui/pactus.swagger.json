@@ -4068,6 +4068,11 @@
           "type": "string",
           "format": "int64",
           "description": "Unix timestamp of when the transaction was last updated."
+        },
+        "blockTime": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Unix timestamp of the confirming block, or zero if unknown or unconfirmed."
         }
       },
       "description": "WalletTransactionInfo contains information about a transaction in a wallet."

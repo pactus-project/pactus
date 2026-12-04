@@ -61,26 +61,27 @@ func TestLocalProvider(t *testing.T) {
 		require.NoError(t, err)
 
 		mockState.EXPECT().CommittedTx(trx.ID()).Return(
-			&store.CommittedTx{TxID: trx.ID(), Height: 42, Data: data}, nil)
+			&store.CommittedTx{TxID: trx.ID(), Height: 42, BlockTime: 1_720_000_000, Data: data}, nil)
 
-		got, height, err := prov.GetTransaction(trx.ID().String())
+		got, height, blockTime, err := prov.GetTransaction(trx.ID().String())
 		require.NoError(t, err)
 		assert.Equal(t, trx.ID(), got.ID())
 		assert.Equal(t, types.Height(42), height)
+		assert.Equal(t, uint32(1_720_000_000), blockTime)
 
-		_, _, err = prov.GetTransaction("invalid")
+		_, _, _, err = prov.GetTransaction("invalid")
 		require.Error(t, err)
 
 		// A transaction that is not committed.
 		other := ts.GenerateTestTransferTx()
 		mockState.EXPECT().CommittedTx(other.ID()).Return(nil, assert.AnError)
-		_, _, err = prov.GetTransaction(other.ID().String())
+		_, _, _, err = prov.GetTransaction(other.ID().String())
 		require.ErrorIs(t, err, assert.AnError)
 
 		// A stored transaction that can't be decoded.
 		mockState.EXPECT().CommittedTx(other.ID()).Return(
 			&store.CommittedTx{TxID: other.ID(), Height: 42, Data: []byte("invalid")}, nil)
-		_, _, err = prov.GetTransaction(other.ID().String())
+		_, _, _, err = prov.GetTransaction(other.ID().String())
 		require.Error(t, err)
 	})
 

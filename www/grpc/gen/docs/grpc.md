@@ -5734,6 +5734,13 @@ Defaults to 0 if not set.
   Unix timestamp of when the transaction was last updated.
     </td>
   </tr>
+   <tr>
+    <td class="fw-bold">txs[].block_time</td>
+    <td> uint32</td>
+    <td>
+  Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+    </td>
+  </tr>
    </tbody>
 </table>
 
