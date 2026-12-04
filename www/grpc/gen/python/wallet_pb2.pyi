@@ -334,7 +334,7 @@ class UpdatePasswordResponse(_message.Message):
     def __init__(self, wallet_name: _Optional[str] = ...) -> None: ...
 
 class WalletTransactionInfo(_message.Message):
-    __slots__ = ("no", "tx_id", "sender", "receiver", "direction", "amount", "fee", "memo", "status", "block_height", "payload_type", "data", "comment", "created_at", "updated_at")
+    __slots__ = ("no", "tx_id", "sender", "receiver", "direction", "amount", "fee", "memo", "status", "block_height", "payload_type", "data", "comment", "created_at", "updated_at", "block_time")
     NO_FIELD_NUMBER: _ClassVar[int]
     TX_ID_FIELD_NUMBER: _ClassVar[int]
     SENDER_FIELD_NUMBER: _ClassVar[int]
@@ -350,6 +350,7 @@ class WalletTransactionInfo(_message.Message):
     COMMENT_FIELD_NUMBER: _ClassVar[int]
     CREATED_AT_FIELD_NUMBER: _ClassVar[int]
     UPDATED_AT_FIELD_NUMBER: _ClassVar[int]
+    BLOCK_TIME_FIELD_NUMBER: _ClassVar[int]
     no: int
     tx_id: str
     sender: str
@@ -365,7 +366,8 @@ class WalletTransactionInfo(_message.Message):
     comment: str
     created_at: int
     updated_at: int
-    def __init__(self, no: _Optional[int] = ..., tx_id: _Optional[str] = ..., sender: _Optional[str] = ..., receiver: _Optional[str] = ..., direction: _Optional[_Union[TxDirection, str]] = ..., amount: _Optional[int] = ..., fee: _Optional[int] = ..., memo: _Optional[str] = ..., status: _Optional[_Union[TransactionStatus, str]] = ..., block_height: _Optional[int] = ..., payload_type: _Optional[_Union[_transaction_pb2.PayloadType, str]] = ..., data: _Optional[bytes] = ..., comment: _Optional[str] = ..., created_at: _Optional[int] = ..., updated_at: _Optional[int] = ...) -> None: ...
+    block_time: int
+    def __init__(self, no: _Optional[int] = ..., tx_id: _Optional[str] = ..., sender: _Optional[str] = ..., receiver: _Optional[str] = ..., direction: _Optional[_Union[TxDirection, str]] = ..., amount: _Optional[int] = ..., fee: _Optional[int] = ..., memo: _Optional[str] = ..., status: _Optional[_Union[TransactionStatus, str]] = ..., block_height: _Optional[int] = ..., payload_type: _Optional[_Union[_transaction_pb2.PayloadType, str]] = ..., data: _Optional[bytes] = ..., comment: _Optional[str] = ..., created_at: _Optional[int] = ..., updated_at: _Optional[int] = ..., block_time: _Optional[int] = ...) -> None: ...
 
 class ListTransactionsRequest(_message.Message):
     __slots__ = ("wallet_name", "address", "direction", "count", "skip")

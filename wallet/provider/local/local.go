@@ -45,23 +45,23 @@ func (p *LocalBlockchainProvider) GetValidator(addrStr string) (*validator.Valid
 	return p.state.ValidatorByAddress(addr)
 }
 
-func (p *LocalBlockchainProvider) GetTransaction(txID string) (*tx.Tx, types.Height, error) {
+func (p *LocalBlockchainProvider) GetTransaction(txID string) (*tx.Tx, types.Height, uint32, error) {
 	idHash, err := hash.FromString(txID)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 
 	cTrx, err := p.state.CommittedTx(idHash)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 
 	trx, err := cTrx.ToTx()
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 
-	return trx, cTrx.Height, nil
+	return trx, cTrx.Height, cTrx.BlockTime, nil
 }
 
 func (p *LocalBlockchainProvider) SendTx(trx *tx.Tx) (string, error) {

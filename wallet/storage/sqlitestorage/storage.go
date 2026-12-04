@@ -482,6 +482,7 @@ func (s *Storage) InsertTransaction(info *wtypes.TransactionInfo) error {
 		info.Memo,
 		info.Status,
 		info.BlockHeight,
+		info.BlockTime,
 		int(info.PayloadType),
 		info.Data,
 		info.Comment,
@@ -495,10 +496,10 @@ func (s *Storage) InsertTransaction(info *wtypes.TransactionInfo) error {
 	return nil
 }
 
-// UpdateTransactionStatus updates the status and block height of the transaction with the given primary key.
+// UpdateTransactionStatus updates the status, block height and block time of the transaction with the given primary key.
 // A batch transfer has one entry per recipient, and all of them are updated.
-func (s *Storage) UpdateTransactionStatus(no int64, status wtypes.TransactionStatus, blockHeight types.Height) error {
-	_, err := s.db.ExecContext(s.ctx, updateTransactionStatusSQL, int(status), blockHeight, no)
+func (s *Storage) UpdateTransactionStatus(no int64, status wtypes.TransactionStatus, blockHeight types.Height, blockTime uint32) error {
+	_, err := s.db.ExecContext(s.ctx, updateTransactionStatusSQL, int(status), blockHeight, blockTime, no)
 
 	return err
 }
@@ -554,6 +555,7 @@ func scanTransaction(s scanner) (*wtypes.TransactionInfo, error) {
 		&info.Memo,
 		&status,
 		&info.BlockHeight,
+		&info.BlockTime,
 		&payloadType,
 		&info.Data,
 		&info.Comment,
@@ -620,7 +622,7 @@ func (s *Storage) QueryTransactions(params storage.QueryParams) ([]*wtypes.Trans
 	var queryBuilder strings.Builder
 	queryBuilder.WriteString(`
 		SELECT
-			no, tx_id, sender, receiver, direction, amount, fee, memo, status, block_height, payload_type,
+			no, tx_id, sender, receiver, direction, amount, fee, memo, status, block_height, block_time, payload_type,
 			data, comment, created_at, updated_at
 		FROM transactions
 	`)

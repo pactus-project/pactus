@@ -30,7 +30,7 @@ type WalletStorage interface {
 
 	InsertTransaction(info *wtypes.TransactionInfo) error
 	GetPendingTransactions() (map[string]*wtypes.TransactionInfo, error)
-	UpdateTransactionStatus(no int64, status wtypes.TransactionStatus, blockHeight types.Height) error
+	UpdateTransactionStatus(no int64, status wtypes.TransactionStatus, blockHeight types.Height, blockTime uint32) error
 	GetTransaction(no int64) (*wtypes.TransactionInfo, error)
 	HasTransaction(txID string) bool
 	QueryTransactions(params QueryParams) ([]*wtypes.TransactionInfo, error)

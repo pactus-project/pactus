@@ -33,8 +33,8 @@ func (*OfflineBlockchainProvider) GetValidator(string) (*validator.Validator, er
 	return nil, ErrOffline
 }
 
-func (*OfflineBlockchainProvider) GetTransaction(string) (*tx.Tx, types.Height, error) {
-	return nil, 0, ErrOffline
+func (*OfflineBlockchainProvider) GetTransaction(string) (*tx.Tx, types.Height, uint32, error) {
+	return nil, 0, 0, ErrOffline
 }
 
 func (*OfflineBlockchainProvider) SendTx(*tx.Tx) (string, error) {

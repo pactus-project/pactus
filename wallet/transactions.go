@@ -98,7 +98,34 @@ func (t *transactions) ListTransactions(opts ...ListTransactionsOption) []*wtype
 		logger.Warn("failed to query transactions", "error", err)
 	}
 
+	// Version 2 wallets may have confirmed transactions without a stored block time.
+	t.fillMissingBlockTimes(txs)
+
 	return txs
+}
+
+func (t *transactions) fillMissingBlockTimes(infos []*wtypes.TransactionInfo) {
+	blockTimes := make(map[types.Height]uint32)
+	for _, info := range infos {
+		if info.Status != wtypes.TransactionStatusConfirmed || info.BlockTime != 0 {
+			continue
+		}
+
+		blockTime, found := blockTimes[info.BlockHeight]
+		if !found {
+			_, height, timestamp, err := t.provider.GetTransaction(info.TxID)
+			if err != nil || height != info.BlockHeight || timestamp == 0 {
+				continue
+			}
+			blockTime = timestamp
+			blockTimes[height] = timestamp
+		}
+
+		info.BlockTime = blockTime
+		if err := t.storage.UpdateTransactionStatus(info.No, info.Status, info.BlockHeight, blockTime); err != nil {
+			logger.Warn("failed to store transaction block time", "error", err, "id", info.TxID)
+		}
+	}
 }
 
 func (t *transactions) processEvent(event any) {
@@ -117,40 +144,41 @@ func (t *transactions) processEvent(event any) {
 }
 
 func (t *transactions) processBlock(blk *block.Block) {
-	pendingTxs := t.getPendingTransaction()
+	pendingTxs, err := t.storage.GetPendingTransactions()
+	if err != nil {
+		logger.Warn("failed to get pending transactions", "error", err)
+	}
+
+	height := blk.Height()
+	blockTime := blk.Header().UnixTime()
 
 	for _, trx := range blk.Transactions() {
 		txID := trx.ID().String()
 
-		if _, ok := pendingTxs[txID]; ok {
-			pendingInfo := pendingTxs[txID]
+		if pendingInfo, ok := pendingTxs[txID]; ok {
 			err := t.storage.UpdateTransactionStatus(pendingInfo.No,
-				wtypes.TransactionStatusConfirmed, blk.Height())
+				wtypes.TransactionStatusConfirmed, height, blockTime)
 			if err != nil {
 				logger.Warn("failed to update transaction status", "error", err, "id", txID)
+			} else {
+				logger.Info("confirmed pending transaction", "id", txID)
 			}
 
-			logger.Info("confirmed pending transaction", "id", trx.ID())
-
+			delete(pendingTxs, txID)
 			continue
 		}
 
-		_ = t.addTransactionWithStatus(trx, wtypes.TransactionStatusConfirmed, blk.Height())
+		_ = t.addTransactionWithStatus(trx, wtypes.TransactionStatusConfirmed, height, blockTime)
 	}
+
+	t.reconcilePendingTransactions(pendingTxs)
 }
 
 func (t *transactions) processTransaction(trx *tx.Tx) {
-	_ = t.addTransactionWithStatus(trx, wtypes.TransactionStatusPending, 0)
+	_ = t.addTransactionWithStatus(trx, wtypes.TransactionStatusPending, 0, 0)
 }
 
-func (t *transactions) getPendingTransaction() map[string]*wtypes.TransactionInfo {
-	pendingTxs, err := t.storage.GetPendingTransactions()
-	if err != nil {
-		logger.Warn("failed to get pending transactions", "error", err)
-
-		return nil
-	}
-
+func (t *transactions) reconcilePendingTransactions(pendingTxs map[string]*wtypes.TransactionInfo) {
 	for _, pendingInfo := range pendingTxs {
 		trx, err := tx.FromBytes(pendingInfo.Data)
 		if err != nil {
@@ -159,10 +187,10 @@ func (t *transactions) getPendingTransaction() map[string]*wtypes.TransactionInf
 
 		// A committed transaction is not pending anymore, and checking it again fails.
 		// The wallet can miss its block, for example when the node restarts.
-		_, height, err := t.provider.GetTransaction(pendingInfo.TxID)
+		_, height, blockTime, err := t.provider.GetTransaction(pendingInfo.TxID)
 		if err == nil {
 			err = t.storage.UpdateTransactionStatus(pendingInfo.No,
-				wtypes.TransactionStatusConfirmed, height)
+				wtypes.TransactionStatusConfirmed, height, blockTime)
 			if err != nil {
 				logger.Warn("failed to update transaction status", "error", err, "id", pendingInfo.TxID)
 			}
@@ -176,7 +204,7 @@ func (t *transactions) getPendingTransaction() map[string]*wtypes.TransactionInf
 		if err != nil {
 			logger.Warn("pending transaction is invalid", "error", err, "id", pendingInfo.TxID)
 			err = t.storage.UpdateTransactionStatus(pendingInfo.No,
-				wtypes.TransactionStatusFailed, 0)
+				wtypes.TransactionStatusFailed, 0, 0)
 			if err != nil {
 				logger.Warn("failed to update transaction status", "error", err, "id", pendingInfo.TxID)
 			}
@@ -193,7 +221,6 @@ func (t *transactions) getPendingTransaction() map[string]*wtypes.TransactionInf
 		}
 	}
 
-	return pendingTxs
 }
 
 func (t *transactions) AddTransactionByID(txID tx.ID) error {
@@ -206,16 +233,16 @@ func (t *transactions) AddTransactionByID(txID tx.ID) error {
 		return ErrTransactionExists
 	}
 
-	trx, height, err := t.provider.GetTransaction(idStr)
+	trx, height, blockTime, err := t.provider.GetTransaction(idStr)
 	if err != nil {
 		return err
 	}
 
-	return t.addTransactionWithStatus(trx, wtypes.TransactionStatusConfirmed, height)
+	return t.addTransactionWithStatus(trx, wtypes.TransactionStatusConfirmed, height, blockTime)
 }
 
 func (t *transactions) addTransactionWithStatus(trx *tx.Tx,
-	status wtypes.TransactionStatus, blockHeight types.Height,
+	status wtypes.TransactionStatus, blockHeight types.Height, blockTime uint32,
 ) error {
 	txInfos, err := wtypes.MakeTransactionInfos(trx, status, blockHeight)
 	if err != nil {
@@ -223,6 +250,7 @@ func (t *transactions) addTransactionWithStatus(trx *tx.Tx,
 	}
 
 	for _, info := range txInfos {
+		info.BlockTime = blockTime
 		if t.storage.HasAddress(info.Sender) {
 			info.Direction = wtypes.TxDirectionOutgoing
 		} else if t.storage.HasAddress(info.Receiver) {

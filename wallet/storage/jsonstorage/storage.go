@@ -143,7 +143,7 @@ func (*Storage) InsertTransaction(_ *wtypes.TransactionInfo) error {
 	return ErrUnsupported
 }
 
-func (*Storage) UpdateTransactionStatus(_ int64, _ wtypes.TransactionStatus, _ types.Height) error {
+func (*Storage) UpdateTransactionStatus(_ int64, _ wtypes.TransactionStatus, _ types.Height, _ uint32) error {
 	return ErrUnsupported
 }
 

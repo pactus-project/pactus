@@ -240,9 +240,9 @@ func (p *RemoteBlockchainProvider) SendTx(trx *tx.Tx) (string, error) {
 	return trx.ID().String(), nil
 }
 
-func (p *RemoteBlockchainProvider) GetTransaction(txID string) (*tx.Tx, types.Height, error) {
+func (p *RemoteBlockchainProvider) GetTransaction(txID string) (*tx.Tx, types.Height, uint32, error) {
 	if err := p.connect(); err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 
 	ctx, cancel := context.WithTimeout(p.ctx, p.timeout)
@@ -254,20 +254,20 @@ func (p *RemoteBlockchainProvider) GetTransaction(txID string) (*tx.Tx, types.He
 			Verbosity: pactus.TransactionVerbosity_TRANSACTION_VERBOSITY_DATA,
 		})
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 
 	data, err := hex.DecodeString(res.GetTransaction().GetData())
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 
 	tx, err := tx.FromBytes(data)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 
-	return tx, types.Height(res.BlockHeight), nil
+	return tx, types.Height(res.GetBlockHeight()), res.GetBlockTime(), nil
 }
 
 func (p *RemoteBlockchainProvider) CheckTransaction(data []byte) error {

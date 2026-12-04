@@ -109,6 +109,7 @@ type TransactionInfo struct {
 	Memo        string
 	Status      TransactionStatus
 	BlockHeight types.Height
+	BlockTime   uint32
 	PayloadType payload.Type
 	Data        []byte
 	Comment     string

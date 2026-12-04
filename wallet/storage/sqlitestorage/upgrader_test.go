@@ -1,6 +1,7 @@
 package sqlitestorage
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/pactus-project/pactus/genesis"
@@ -20,9 +21,14 @@ func openTestStorage(t *testing.T, dir string) (*Storage, error) {
 }
 
 func TestUnsupportedWallet(t *testing.T) {
-	_, err := openTestStorage(t, "./testdata/unsupported_wallet")
+	td := setup(t)
+	futureVersion := VersionLatest + 1
+	require.NoError(t, td.storage.updateWalletEntry(keyVersion, strconv.Itoa(futureVersion)))
+	require.NoError(t, td.storage.Close())
+
+	_, err := Open(t.Context(), td.storage.path)
 	require.ErrorIs(t, err, UnsupportedVersionError{
-		WalletVersion:    3,
+		WalletVersion:    futureVersion,
 		SupportedVersion: VersionLatest,
 	})
 }
@@ -44,11 +50,14 @@ func TestUpgrade(t *testing.T) {
 	})
 
 	t.Run("Upgrade Wallet From Version 2", func(t *testing.T) {
-		// Latest version.
 		strg, err := openTestStorage(t, "./testdata/wallet_version_2")
 		require.NoError(t, err)
+		t.Cleanup(func() { _ = strg.Close() })
 
 		assert.Equal(t, VersionLatest, strg.WalletInfo().Version)
+		rows, err := strg.db.QueryContext(t.Context(), "SELECT block_time FROM transactions")
+		require.NoError(t, err)
+		require.NoError(t, rows.Close())
 	})
 }
 

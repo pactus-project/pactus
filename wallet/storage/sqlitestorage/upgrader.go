@@ -24,10 +24,15 @@ func (s *Storage) upgrade() error {
 		s.info.Version = Version2
 		logger.Info(fmt.Sprintf("wallet upgraded from version %d to version %d", Version1, Version2))
 
-		return s.updateWalletEntry(keyVersion, fmt.Sprintf("%d", s.info.Version))
+		if err := s.updateWalletEntry(keyVersion, fmt.Sprintf("%d", s.info.Version)); err != nil {
+			return err
+		}
+		fallthrough
 
 	case Version2:
-		// Latest version, no need to upgrade.
+		return s.upgradeToVersion3()
+
+	case Version3:
 		return nil
 
 	default:
@@ -36,4 +41,25 @@ func (s *Storage) upgrade() error {
 			SupportedVersion: VersionLatest,
 		}
 	}
+}
+
+func (s *Storage) upgradeToVersion3() error {
+	tx, err := s.db.BeginTx(s.ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if _, err := tx.ExecContext(s.ctx, "ALTER TABLE transactions ADD COLUMN block_time INTEGER NOT NULL DEFAULT 0"); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(s.ctx, updateWalletEntrySQL, fmt.Sprintf("%d", Version3), keyVersion); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+
+	s.info.Version = Version3
+	return nil
 }

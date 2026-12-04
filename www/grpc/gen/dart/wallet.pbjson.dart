@@ -663,6 +663,7 @@ const WalletTransactionInfo$json = {
     {'1': 'comment', '3': 13, '4': 1, '5': 9, '10': 'comment'},
     {'1': 'created_at', '3': 14, '4': 1, '5': 3, '10': 'createdAt'},
     {'1': 'updated_at', '3': 15, '4': 1, '5': 3, '10': 'updatedAt'},
+    {'1': 'block_time', '3': 16, '4': 1, '5': 13, '10': 'blockTime'},
   ],
 };
 
@@ -676,7 +677,8 @@ final $typed_data.Uint8List walletTransactionInfoDescriptor = $convert.base64Dec
     'EKDGJsb2NrX2hlaWdodBgKIAEoDVILYmxvY2tIZWlnaHQSNgoMcGF5bG9hZF90eXBlGAsgASgO'
     'MhMucGFjdHVzLlBheWxvYWRUeXBlUgtwYXlsb2FkVHlwZRISCgRkYXRhGAwgASgMUgRkYXRhEh'
     'gKB2NvbW1lbnQYDSABKAlSB2NvbW1lbnQSHQoKY3JlYXRlZF9hdBgOIAEoA1IJY3JlYXRlZEF0'
-    'Eh0KCnVwZGF0ZWRfYXQYDyABKANSCXVwZGF0ZWRBdA==');
+    'Eh0KCnVwZGF0ZWRfYXQYDyABKANSCXVwZGF0ZWRBdBIdCgpibG9ja190aW1lGBAgASgNUglibG'
+    '9ja1RpbWU=');
 
 @$core.Deprecated('Use listTransactionsRequestDescriptor instead')
 const ListTransactionsRequest$json = {

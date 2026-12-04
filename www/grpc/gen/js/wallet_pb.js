@@ -6968,7 +6968,8 @@ payloadType: jspb.Message.getFieldWithDefault(msg, 11, 0),
 data: msg.getData_asB64(),
 comment: jspb.Message.getFieldWithDefault(msg, 13, ""),
 createdAt: jspb.Message.getFieldWithDefault(msg, 14, 0),
-updatedAt: jspb.Message.getFieldWithDefault(msg, 15, 0)
+updatedAt: jspb.Message.getFieldWithDefault(msg, 15, 0),
+blockTime: jspb.Message.getFieldWithDefault(msg, 16, 0)
   };
 
   if (includeInstance) {
@@ -7064,6 +7065,10 @@ proto.pactus.WalletTransactionInfo.deserializeBinaryFromReader = function(msg, r
     case 15:
       var value = /** @type {number} */ (reader.readInt64());
       msg.setUpdatedAt(value);
+      break;
+    case 16:
+      var value = /** @type {number} */ (reader.readUint32());
+      msg.setBlockTime(value);
       break;
     default:
       reader.skipField();
@@ -7196,6 +7201,13 @@ proto.pactus.WalletTransactionInfo.serializeBinaryToWriter = function(message, w
   if (f !== 0) {
     writer.writeInt64(
       15,
+      f
+    );
+  }
+  f = message.getBlockTime();
+  if (f !== 0) {
+    writer.writeUint32(
+      16,
       f
     );
   }
@@ -7493,6 +7505,24 @@ proto.pactus.WalletTransactionInfo.prototype.getUpdatedAt = function() {
  */
 proto.pactus.WalletTransactionInfo.prototype.setUpdatedAt = function(value) {
   return jspb.Message.setProto3IntField(this, 15, value);
+};
+
+
+/**
+ * optional uint32 block_time = 16;
+ * @return {number}
+ */
+proto.pactus.WalletTransactionInfo.prototype.getBlockTime = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 16, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.pactus.WalletTransactionInfo} returns this
+ */
+proto.pactus.WalletTransactionInfo.prototype.setBlockTime = function(value) {
+  return jspb.Message.setProto3IntField(this, 16, value);
 };
 
 

@@ -2213,7 +2213,9 @@ type WalletTransactionInfo struct {
 	// Unix timestamp of when the transaction was created.
 	CreatedAt int64 `protobuf:"varint,14,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// Unix timestamp of when the transaction was last updated.
-	UpdatedAt     int64 `protobuf:"varint,15,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	UpdatedAt int64 `protobuf:"varint,15,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Unix timestamp of the confirming block, or zero if unknown or unconfirmed.
+	BlockTime     uint32 `protobuf:"varint,16,opt,name=block_time,json=blockTime,proto3" json:"block_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2349,6 +2351,13 @@ func (x *WalletTransactionInfo) GetCreatedAt() int64 {
 func (x *WalletTransactionInfo) GetUpdatedAt() int64 {
 	if x != nil {
 		return x.UpdatedAt
+	}
+	return 0
+}
+
+func (x *WalletTransactionInfo) GetBlockTime() uint32 {
+	if x != nil {
+		return x.BlockTime
 	}
 	return 0
 }
@@ -2955,7 +2964,7 @@ const file_wallet_proto_rawDesc = "" +
 	"\fnew_password\x18\x03 \x01(\tR\vnewPassword\"9\n" +
 	"\x16UpdatePasswordResponse\x12\x1f\n" +
 	"\vwallet_name\x18\x01 \x01(\tR\n" +
-	"walletName\"\xdb\x03\n" +
+	"walletName\"\xfa\x03\n" +
 	"\x15WalletTransactionInfo\x12\x0e\n" +
 	"\x02no\x18\x01 \x01(\x03R\x02no\x12\x13\n" +
 	"\x05tx_id\x18\x02 \x01(\tR\x04txId\x12\x16\n" +
@@ -2974,7 +2983,9 @@ const file_wallet_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x0e \x01(\x03R\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x0f \x01(\x03R\tupdatedAt\"\xb1\x01\n" +
+	"updated_at\x18\x0f \x01(\x03R\tupdatedAt\x12\x1d\n" +
+	"\n" +
+	"block_time\x18\x10 \x01(\rR\tblockTime\"\xb1\x01\n" +
 	"\x17ListTransactionsRequest\x12\x1f\n" +
 	"\vwallet_name\x18\x01 \x01(\tR\n" +
 	"walletName\x12\x18\n" +

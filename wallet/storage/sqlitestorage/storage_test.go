@@ -242,7 +242,7 @@ func TestTransactionOperations(t *testing.T) {
 	require.ErrorIs(t, err, storage.ErrNotFound)
 
 	// Test UpdateTransactionStatus
-	err = td.storage.UpdateTransactionStatus(txInfo.No, types.TransactionStatusConfirmed, 1)
+	err = td.storage.UpdateTransactionStatus(txInfo.No, types.TransactionStatusConfirmed, 1, 0)
 	require.NoError(t, err)
 
 	retrieved, err = td.storage.GetTransaction(txInfo.No)
@@ -371,8 +371,8 @@ func TestGetPendingTransactions(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, pendings, 3)
 
-	_ = td.storage.UpdateTransactionStatus(txInfo1.No, types.TransactionStatusConfirmed, td.RandHeight())
-	_ = td.storage.UpdateTransactionStatus(txInfo2.No, types.TransactionStatusFailed, 0)
+	_ = td.storage.UpdateTransactionStatus(txInfo1.No, types.TransactionStatusConfirmed, td.RandHeight(), 0)
+	_ = td.storage.UpdateTransactionStatus(txInfo2.No, types.TransactionStatusFailed, 0, 0)
 
 	pendings, err = td.storage.GetPendingTransactions()
 	require.NoError(t, err)
@@ -420,7 +420,7 @@ func TestUpdatedAt(t *testing.T) {
 	err = td.storage.UpdateAddress(addrInfo)
 	require.NoError(t, err)
 
-	err = td.storage.UpdateTransactionStatus(trxInfo.No, types.TransactionStatusConfirmed, td.RandHeight())
+	err = td.storage.UpdateTransactionStatus(trxInfo.No, types.TransactionStatusConfirmed, td.RandHeight(), 0)
 	require.NoError(t, err)
 
 	addrInfo2, err := td.storage.AddressInfo(addrInfo.Address)
@@ -467,13 +467,15 @@ func TestUpdateBatchTransactionStatus(t *testing.T) {
 	}
 
 	height := td.RandHeight()
-	require.NoError(t, td.storage.UpdateTransactionStatus(txInfos[0].No, types.TransactionStatusConfirmed, height))
+	const blockTime uint32 = 1_720_000_000
+	require.NoError(t, td.storage.UpdateTransactionStatus(txInfos[0].No, types.TransactionStatusConfirmed, height, blockTime))
 
 	for _, info := range txInfos {
 		stored, err := td.storage.GetTransaction(info.No)
 		require.NoError(t, err)
 		assert.Equal(t, types.TransactionStatusConfirmed, stored.Status)
 		assert.Equal(t, height, stored.BlockHeight)
+		assert.Equal(t, blockTime, stored.BlockTime)
 	}
 
 	pendings, err := td.storage.GetPendingTransactions()
