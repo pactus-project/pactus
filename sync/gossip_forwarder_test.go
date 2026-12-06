@@ -22,7 +22,7 @@ func TestGossipOfStreamMessageDoesNotPunishTheForwarder(t *testing.T) {
 	td := setup(t, nil)
 
 	forwarder := td.RandPeerID() // honest neighbour relaying a message it did not author
-	td.network.OtherNets[forwarder] = network.MockingNetwork(td.TestSuite, forwarder)
+	td.network.OtherNets[forwarder] = network.NewFakeNetwork(td.TestSuite, forwarder)
 	td.connectPeer(forwarder, lp2pnetwork.DirInbound, false)
 
 	// Stream-only message wrapped in a gossip envelope, with a trailing height

@@ -29,7 +29,7 @@ type testData struct {
 	bannedPeerID  peer.ID
 	goodPeerID    peer.ID
 	unknownPeerID peer.ID
-	network       *network.MockNetwork
+	network       *network.FakeNetwork
 	state         *state.MockState
 }
 
@@ -39,7 +39,7 @@ func setup(t *testing.T, conf *Config) *testData {
 	ts := testsuite.NewTestSuite(t)
 
 	peerSet := peerset.NewPeerSet(1 * time.Minute)
-	net := network.MockingNetwork(ts, ts.RandPeerID())
+	net := network.NewFakeNetwork(ts, ts.RandPeerID())
 
 	state := state.NewMockState(ts.MockController())
 	state.EXPECT().Genesis().Return(genesis.MainnetGenesis()).AnyTimes()
@@ -58,9 +58,9 @@ func setup(t *testing.T, conf *Config) *testData {
 	goodPeerID := ts.RandPeerID()
 	unknownPeerID := ts.RandPeerID()
 
-	net.AddAnotherNetwork(network.MockingNetwork(ts, goodPeerID), lp2pnetwork.DirOutbound)
-	net.AddAnotherNetwork(network.MockingNetwork(ts, unknownPeerID), lp2pnetwork.DirOutbound)
-	net.AddAnotherNetwork(network.MockingNetwork(ts, bannedPeerID), lp2pnetwork.DirOutbound)
+	net.AddAnotherNetwork(network.NewFakeNetwork(ts, goodPeerID), lp2pnetwork.DirOutbound)
+	net.AddAnotherNetwork(network.NewFakeNetwork(ts, unknownPeerID), lp2pnetwork.DirOutbound)
+	net.AddAnotherNetwork(network.NewFakeNetwork(ts, bannedPeerID), lp2pnetwork.DirOutbound)
 
 	firewall.peerSet.UpdateStatus(goodPeerID, status.StatusKnown)
 	firewall.peerSet.UpdateStatus(bannedPeerID, status.StatusBanned)

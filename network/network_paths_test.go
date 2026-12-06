@@ -126,14 +126,16 @@ func TestGaterWithoutPeerManager(t *testing.T) {
 	assert.Zero(t, reason)
 }
 
-// The mock network is what the other packages test with: two linked mocks deliver
+// The fake network is what the other packages test with: two linked fakes deliver
 // a direct message to its target only, and a broadcast to all the others.
-func TestMockNetwork(t *testing.T) {
+func TestFakeNetwork(t *testing.T) {
 	ts := testsuite.NewTestSuite(t)
 
-	netA := MockingNetwork(ts, ts.RandPeerID())
-	netB := MockingNetwork(ts, ts.RandPeerID())
-	netC := MockingNetwork(ts, ts.RandPeerID())
+	var _ Network = NewFakeNetwork(ts, ts.RandPeerID())
+
+	netA := NewFakeNetwork(ts, ts.RandPeerID())
+	netB := NewFakeNetwork(ts, ts.RandPeerID())
+	netC := NewFakeNetwork(ts, ts.RandPeerID())
 
 	require.NoError(t, netA.Start())
 	require.NoError(t, netA.JoinTopic(TopicIDBlock, alwaysPropagate))
@@ -172,7 +174,7 @@ func TestMockNetwork(t *testing.T) {
 
 	// A broadcast reaches all the others.
 	netA.Broadcast([]byte("gossip"), TopicIDBlock)
-	for _, other := range []*MockNetwork{netB, netC} {
+	for _, other := range []*FakeNetwork{netB, netC} {
 		gossip := receiveMockEvent(t, other.EventPipe.UnsafeGetChannel()).(*GossipMessage)
 		assert.Equal(t, netA.SelfID(), gossip.From)
 		assert.Equal(t, "gossip", string(gossip.Data))
