@@ -123,7 +123,7 @@ func TestHandlerBlocksResponseStrippedPublicKey(t *testing.T) {
 	}
 }
 
-func shouldPublishBlockRequest(t *testing.T, net *network.MockNetwork, from types.Height) {
+func shouldPublishBlockRequest(t *testing.T, net *network.FakeNetwork, from types.Height) {
 	t.Helper()
 
 	bdl := shouldPublishMessageWithThisType(t, net, message.TypeBlocksRequest)
@@ -131,7 +131,7 @@ func shouldPublishBlockRequest(t *testing.T, net *network.MockNetwork, from type
 	require.Equal(t, from, msg.From)
 }
 
-func shouldPublishBlockResponse(t *testing.T, net *network.MockNetwork,
+func shouldPublishBlockResponse(t *testing.T, net *network.FakeNetwork,
 	from types.Height, count uint32, code message.ResponseCode,
 ) {
 	t.Helper()
@@ -148,8 +148,8 @@ type networkAliceBob struct {
 
 	stateAlice     *state.FakeState
 	stateBob       *state.FakeState
-	networkAlice   *network.MockNetwork
-	networkBob     *network.MockNetwork
+	networkAlice   *network.FakeNetwork
+	networkBob     *network.FakeNetwork
 	consV1MgrAlice *manager.FakeConsensusManager
 	consV2MgrAlice *manager.FakeConsensusManager
 	consV1MgrBob   *manager.FakeConsensusManager
@@ -178,8 +178,8 @@ func makeAliceAndBobNetworks(t *testing.T) *networkAliceBob {
 	consV1MgrBob := manager.NewFakeConsensusManager(ts)
 	consV2MgrBob := manager.NewFakeConsensusManager(ts)
 	broadcastPipe := pipeline.New[message.Message](t.Context())
-	networkAlice := network.MockingNetwork(ts, ts.RandPeerID())
-	networkBob := network.MockingNetwork(ts, ts.RandPeerID())
+	networkAlice := network.NewFakeNetwork(ts, ts.RandPeerID())
+	networkBob := network.NewFakeNetwork(ts, ts.RandPeerID())
 
 	stateAlice.FakeHeight = 0
 	stateBob.FakeHeight = 0

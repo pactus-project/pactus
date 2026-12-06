@@ -56,6 +56,8 @@ mocks:
 	@mockgen -source=execution/executor/interface.go -destination=execution/executor/executor_mock.go -package=executor
 	@mockgen -source=committee/interface.go -destination=committee/committee_mock.go -package=committee
 	@mockgen -source=sandbox/interface.go -destination=sandbox/sandbox_mock.go -package=sandbox
+	@mockgen -source=sync/interface.go -destination=sync/sync_mock.go -package=sync
+	@mockgen -source=network/interface.go -destination=network/network_mock.go -package=network
 
 unit_test:
 	@go test $(PACKAGES)
