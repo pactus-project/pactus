@@ -727,7 +727,10 @@ func (sync *synchronizer) prepareBlocks(response *message.BlocksResponseMessage,
 		if err != nil {
 			sync.logger.Warn("unable to find a block", "height", height)
 
-			return nil
+			// A missing block ends the response without sending a partial batch.
+			blocks = nil
+
+			break
 		}
 
 		if len(cBlk.Data) <= remaining-maxHeaderSize {
