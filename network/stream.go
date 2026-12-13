@@ -2,6 +2,7 @@ package network
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	lp2pcore "github.com/libp2p/go-libp2p/core"
@@ -70,6 +71,10 @@ func (s *streamService) handleStream(stream lp2pnetwork.Stream) {
 //
 // For more details on stream multiplexing, refer to: https://docs.libp2p.io/concepts/multiplex/overview/
 func (s *streamService) SendTo(msg []byte, pid lp2peer.ID) (lp2pnetwork.Stream, error) {
+	if size := int64(len(msg)); size > s.maxMessageSize {
+		return nil, fmt.Errorf("stream message size %d bytes exceeds limit of %d bytes", size, s.maxMessageSize)
+	}
+
 	s.logger.Trace("sending stream", "to", pid)
 	_, err := s.host.Peerstore().SupportsProtocols(pid, s.protocolID)
 	if err != nil {

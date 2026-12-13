@@ -29,6 +29,8 @@ type MockNetwork struct {
 	PublishCh chan PublishData
 	EventPipe pipeline.Pipeline[Event]
 	OtherNets map[lp2ppeer.ID]*MockNetwork
+
+	StreamSizeLimit int
 }
 
 func MockingNetwork(ts *testsuite.TestSuite, pid lp2ppeer.ID) *MockNetwork {
@@ -38,6 +40,8 @@ func MockingNetwork(ts *testsuite.TestSuite, pid lp2ppeer.ID) *MockNetwork {
 		EventPipe: pipeline.New[Event](context.Background()),
 		OtherNets: make(map[lp2ppeer.ID]*MockNetwork),
 		ID:        pid,
+
+		StreamSizeLimit: DefaultConfig().MaxStreamMessageSize,
 	}
 }
 
@@ -55,6 +59,10 @@ func (*MockNetwork) JoinTopic(_ TopicID, _ PropagationEvaluator) error {
 
 func (m *MockNetwork) SelfID() lp2ppeer.ID {
 	return m.ID
+}
+
+func (m *MockNetwork) MaxStreamMessageSize() int {
+	return m.StreamSizeLimit
 }
 
 func (m *MockNetwork) SendTo(data []byte, pid lp2pcore.PeerID) {
@@ -76,6 +84,55 @@ func (m *MockNetwork) SendTo(data []byte, pid lp2pcore.PeerID) {
 		Data:   data,
 		Target: &pid,
 	}
+}
+
+func (m *MockNetwork) deliverDirect(data []byte, pid lp2pcore.PeerID) {
+	m.lk.RLock()
+	net, exists := m.OtherNets[pid]
+	m.lk.RUnlock()
+
+	if exists {
+		event := &StreamMessage{
+			From:   m.ID,
+			Reader: io.NopCloser(bytes.NewReader(data)),
+		}
+
+		net.EventPipe.Send(event)
+	}
+}
+
+func (m *MockNetwork) TrySendTo(data []byte, pid lp2pcore.PeerID) error {
+	select {
+	case m.PublishCh <- PublishData{
+		Data:   data,
+		Target: &pid,
+	}:
+	default:
+		return ErrSendQueueFull
+	}
+
+	m.deliverDirect(data, pid)
+
+	return nil
+}
+
+func (m *MockNetwork) SendToContext(ctx context.Context, data []byte, pid lp2pcore.PeerID) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case m.PublishCh <- PublishData{
+		Data:   data,
+		Target: &pid,
+	}:
+	}
+
+	m.deliverDirect(data, pid)
+
+	return nil
 }
 
 func (m *MockNetwork) Broadcast(data []byte, _ TopicID) {

@@ -517,6 +517,22 @@ func (n *network) SendTo(msg []byte, pid lp2pcore.PeerID) {
 	n.sender.enqueue(msg, pid)
 }
 
+// TrySendTo queues a message for a specific peer without blocking.
+// It returns ErrSendQueueFull when the peer's outbound queue is full.
+func (n *network) TrySendTo(msg []byte, pid lp2pcore.PeerID) error {
+	return n.sender.tryEnqueue(msg, pid)
+}
+
+// SendToContext queues a message for a specific peer, waiting for queue space
+// until the message is accepted or ctx is cancelled.
+func (n *network) SendToContext(ctx context.Context, msg []byte, pid lp2pcore.PeerID) error {
+	return n.sender.enqueueContext(ctx, msg, pid)
+}
+
+func (n *network) MaxStreamMessageSize() int {
+	return int(n.stream.maxMessageSize)
+}
+
 // Broadcast sends a message to all peers subscribed to a specific topic asynchronously.
 // It uses a goroutine to ensure that if broadcasting is blocked, receiving messages won't be blocked.
 func (n *network) Broadcast(msg []byte, topicID TopicID) {

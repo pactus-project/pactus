@@ -2,6 +2,7 @@ package network
 
 import (
 	"fmt"
+	"io"
 	"testing"
 	"time"
 
@@ -12,10 +13,13 @@ import (
 )
 
 func TestCloseStream(t *testing.T) {
+	const maxMessageSize = 32
+
 	ts := testsuite.NewTestSuite(t)
 
 	makeNetworks := func(streamTimeout time.Duration) (networkA, networkB *network) {
 		confA := testConfig()
+		confA.MaxStreamMessageSize = maxMessageSize
 		confA.StreamTimeout = streamTimeout
 		confA.CheckConnectivityInterval = 60 * time.Second
 		networkA = makeTestNetwork(t, confA, nil)
@@ -65,6 +69,25 @@ func TestCloseStream(t *testing.T) {
 
 		return !hasStream
 	}
+
+	t.Run("Outbound message size limit", func(t *testing.T) {
+		networkA, networkB := makeNetworks(10 * time.Second)
+		msg := ts.RandBytes(maxMessageSize)
+
+		stream, err := networkA.stream.SendTo(msg, networkB.SelfID())
+		require.NoError(t, err)
+		require.NotNil(t, stream)
+
+		event := shouldReceiveEvent(t, networkB, EventTypeStream).(*StreamMessage)
+		received, err := io.ReadAll(event.Reader)
+		require.NoError(t, err)
+		require.NoError(t, event.Reader.Close())
+		require.Equal(t, msg, received)
+
+		stream, err = networkA.stream.SendTo(append(msg, 0), networkB.SelfID())
+		require.EqualError(t, err, "stream message size 33 bytes exceeds limit of 32 bytes")
+		require.Nil(t, stream)
+	})
 
 	t.Run("Normal Case", func(t *testing.T) {
 		networkA, networkB := makeNetworks(10 * time.Second)

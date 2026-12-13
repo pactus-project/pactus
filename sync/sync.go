@@ -42,20 +42,23 @@ import (
 const maxBlocksRequestPeers = 1024
 
 type synchronizer struct {
-	config        *Config
-	valKeys       []*bls.ValidatorKey
-	state         state.State
-	consV1Mgr     consmgr.ConsensusManager
-	consV2Mgr     consmgr.ConsensusManager
-	peerSet       *peerset.PeerSet
-	firewall      *firewall.Firewall
-	cache         *cache.Cache
-	handlers      map[message.Type]messageHandler
-	broadcastPipe pipeline.Pipeline[message.Message]
-	networkPipe   pipeline.Pipeline[network.Event]
-	network       network.Network
-	logger        *logger.SubLogger
-	ntp           *ntp.Checker
+	ctx              context.Context
+	cancel           context.CancelFunc
+	config           *Config
+	valKeys          []*bls.ValidatorKey
+	state            state.State
+	consV1Mgr        consmgr.ConsensusManager
+	consV2Mgr        consmgr.ConsensusManager
+	peerSet          *peerset.PeerSet
+	firewall         *firewall.Firewall
+	cache            *cache.Cache
+	handlers         map[message.Type]messageHandler
+	blocksReqHandler *blocksRequestHandler
+	broadcastPipe    pipeline.Pipeline[message.Message]
+	networkPipe      pipeline.Pipeline[network.Event]
+	network          network.Network
+	logger           *logger.SubLogger
+	ntp              *ntp.Checker
 
 	// blocksRequestLimit limits how many blocks requests a peer can send.
 	// A syncing node has at most MaxSessions sessions open and each ends
@@ -75,7 +78,17 @@ func NewSynchronizer(
 	broadcastPipe pipeline.Pipeline[message.Message],
 	networkPipe pipeline.Pipeline[network.Event],
 ) (Synchronizer, error) {
+	syncCtx, cancel := context.WithCancel(ctx)
+	created := false
+	defer func() {
+		if !created {
+			cancel()
+		}
+	}()
+
 	sync := &synchronizer{
+		ctx:           syncCtx,
+		cancel:        cancel,
 		config:        conf,
 		valKeys:       valKeys,
 		state:         state,
@@ -84,15 +97,15 @@ func NewSynchronizer(
 		network:       network,
 		broadcastPipe: broadcastPipe,
 		networkPipe:   networkPipe,
-		ntp:           ntp.NewNtpChecker(ctx),
+		ntp:           ntp.NewNtpChecker(syncCtx),
 	}
 
 	sync.peerSet = peerset.NewPeerSet(conf.SessionTimeout())
 	sync.blocksRequestLimit = ratelimit.NewKeyedRateLimit[peer.ID](
 		conf.MaxSessions, conf.SessionTimeout(), maxBlocksRequestPeers)
-	sync.logger = logger.NewSubLogger(ctx, "_sync", sync)
+	sync.logger = logger.NewSubLogger(syncCtx, "_sync", sync)
 	sync.checkMoniker()
-	fw, err := firewall.NewFirewall(ctx, conf.Firewall, network, sync.peerSet, state)
+	fw, err := firewall.NewFirewall(syncCtx, conf.Firewall, network, sync.peerSet, state)
 	if err != nil {
 		return nil, err
 	}
@@ -109,6 +122,9 @@ func NewSynchronizer(
 
 	handlers := make(map[message.Type]messageHandler)
 
+	blocksReqHandler := newBlocksRequestHandler(sync)
+	sync.blocksReqHandler = blocksReqHandler
+
 	handlers[message.TypeHello] = newHelloHandler(sync)
 	handlers[message.TypeHelloAck] = newHelloAckHandler(sync)
 	handlers[message.TypeTransaction] = newTransactionsHandler(sync)
@@ -117,13 +133,15 @@ func NewSynchronizer(
 	handlers[message.TypeQueryVote] = newQueryVoteHandler(sync)
 	handlers[message.TypeVote] = newVoteHandler(sync)
 	handlers[message.TypeBlockAnnounce] = newBlockAnnounceHandler(sync)
-	handlers[message.TypeBlocksRequest] = newBlocksRequestHandler(sync)
+	handlers[message.TypeBlocksRequest] = blocksReqHandler
 	handlers[message.TypeBlocksResponse] = newBlocksResponseHandler(sync)
 
 	sync.handlers = handlers
 
 	sync.networkPipe.RegisterReceiver(sync.processNetworkEvent)
 	sync.broadcastPipe.RegisterReceiver(sync.broadcastMessage)
+
+	created = true
 
 	return sync, nil
 }
@@ -146,6 +164,8 @@ func (sync *synchronizer) Start() error {
 }
 
 func (sync *synchronizer) Stop() {
+	sync.cancel()
+	sync.blocksReqHandler.stop()
 	sync.ntp.Stop()
 }
 
@@ -201,6 +221,53 @@ func (sync *synchronizer) sendTo(msg message.Message, pid peer.ID) {
 	sync.peerSet.UpdateSentMetric(&pid, msg.Type(), int64(len(data)))
 
 	sync.logger.Debug("bundle sent", "bundle", bdl, "pid", pid)
+}
+
+func (sync *synchronizer) encodeBundle(msg message.Message, pid peer.ID) (*bundle.Bundle, []byte, error) {
+	bdl := sync.prepareBundle(msg)
+	data, err := bdl.Encode()
+	if err != nil {
+		sync.logger.Error("unable to encode the bundle", "to", pid, "error", err)
+
+		return nil, nil, err
+	}
+
+	return bdl, data, nil
+}
+
+func (sync *synchronizer) recordSent(bdl *bundle.Bundle, data []byte, pid peer.ID) {
+	sync.peerSet.UpdateLastSent(pid)
+	sync.peerSet.UpdateSentMetric(&pid, bdl.Message.Type(), int64(len(data)))
+
+	sync.logger.Debug("bundle sent", "bundle", bdl, "pid", pid)
+}
+
+func (sync *synchronizer) trySendBundle(bdl *bundle.Bundle, data []byte, pid peer.ID) error {
+	if err := sync.ctx.Err(); err != nil {
+		return err
+	}
+	if err := sync.network.TrySendTo(data, pid); err != nil {
+		return err
+	}
+
+	sync.recordSent(bdl, data, pid)
+
+	return nil
+}
+
+func (sync *synchronizer) sendBundleContext(
+	ctx context.Context, bdl *bundle.Bundle, data []byte, pid peer.ID,
+) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := sync.network.SendToContext(ctx, data, pid); err != nil {
+		return err
+	}
+
+	sync.recordSent(bdl, data, pid)
+
+	return nil
 }
 
 func (sync *synchronizer) broadcast(msg message.Message) {
@@ -628,7 +695,8 @@ func (sync *synchronizer) tryCommitBlocks() {
 	}
 }
 
-func (sync *synchronizer) prepareBlocks(from types.Height, count uint32) [][]byte {
+func (sync *synchronizer) prepareBlocks(response *message.BlocksResponseMessage, count uint32) error {
+	from := response.From
 	ourHeight := sync.stateHeight()
 
 	if from > ourHeight {
@@ -641,6 +709,17 @@ func (sync *synchronizer) prepareBlocks(from types.Height, count uint32) [][]byt
 		count = uint32(ourHeight - from + 1)
 	}
 
+	bdl := sync.prepareBundle(response)
+	header, err := bdl.Encode()
+	if err != nil {
+		return err
+	}
+
+	// CBOR byte strings use at most five header bytes up to the stream limit.
+	// The blocks array and the bundle's message length can each grow by four bytes.
+	const maxHeaderSize = 5
+	limit := sync.network.MaxStreamMessageSize()
+	remaining := limit - len(header) - 2*(maxHeaderSize-1)
 	blocks := make([][]byte, 0, count)
 
 	for height := from; height < from+types.Height(count); height++ {
@@ -648,13 +727,40 @@ func (sync *synchronizer) prepareBlocks(from types.Height, count uint32) [][]byt
 		if err != nil {
 			sync.logger.Warn("unable to find a block", "height", height)
 
-			return nil
+			// A missing block ends the response without sending a partial batch.
+			blocks = nil
+
+			break
 		}
 
-		blocks = append(blocks, cBlk.Data)
+		if len(cBlk.Data) <= remaining-maxHeaderSize {
+			blocks = append(blocks, cBlk.Data)
+			remaining -= len(cBlk.Data) + maxHeaderSize
+
+			continue
+		}
+		if len(blocks) > 0 {
+			break
+		}
+
+		// Check the exact size before rejecting a single block near the limit.
+		if len(cBlk.Data) < limit {
+			response.BlocksData = [][]byte{cBlk.Data}
+			data, err := bdl.Encode()
+			if err != nil {
+				return err
+			}
+			if len(data) <= limit {
+				return nil
+			}
+		}
+
+		return fmt.Errorf("block at height %v exceeds stream message size limit", height)
 	}
 
-	return blocks
+	response.BlocksData = blocks
+
+	return nil
 }
 
 func (sync *synchronizer) blockTopicEvaluator(msg *network.GossipMessage) network.PropagationPolicy {
