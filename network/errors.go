@@ -1,6 +1,12 @@
 package network
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
+
+// ErrSendQueueFull is returned when a peer's outbound send queue has no free slot.
+var ErrSendQueueFull = errors.New("send queue is full")
 
 // ConfigError is returned when the config is not valid with a descriptive Reason message.
 type ConfigError struct {

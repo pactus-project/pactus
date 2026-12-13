@@ -1,8 +1,12 @@
 package sync
 
 import (
+	"context"
+	"errors"
 	"fmt"
+	gosync "sync"
 
+	"github.com/pactus-project/pactus/network"
 	"github.com/pactus-project/pactus/sync/bundle"
 	"github.com/pactus-project/pactus/sync/bundle/message"
 	"github.com/pactus-project/pactus/sync/peerset/peer"
@@ -12,11 +16,24 @@ import (
 
 type blocksRequestHandler struct {
 	*synchronizer
+
+	lk      gosync.Mutex
+	stopped bool
+	wg      gosync.WaitGroup
 }
 
-func newBlocksRequestHandler(sync *synchronizer) messageHandler {
+type blocksResponseState struct {
+	pid       peer.ID
+	sessionID int
+	to        types.Height
+	ourHeight types.Height
+	height    types.Height
+	count     uint32
+}
+
+func newBlocksRequestHandler(sync *synchronizer) *blocksRequestHandler {
 	return &blocksRequestHandler{
-		sync,
+		synchronizer: sync,
 	}
 }
 
@@ -73,16 +90,59 @@ func (handler *blocksRequestHandler) ParseMessage(m message.Message, pid peer.ID
 		return
 	}
 
-	// Help this peer to sync up
-	height := msg.From
-	count := msg.Count
-	for {
-		blockCount := util.Min(handler.config.BlockPerMessage, count)
-		response := message.NewBlocksResponseMessage(message.ResponseCodeMoreBlocks,
-			message.ResponseCodeMoreBlocks.String(), msg.SessionID, height, nil, nil)
-		if err := handler.prepareBlocks(response, blockCount); err != nil {
-			handler.respond(message.NewBlocksResponseMessage(message.ResponseCodeRejected,
-				err.Error(), msg.SessionID, 0, nil, nil), pid)
+	// Help this peer to sync up.
+	handler.sendBlocksResponse(blocksResponseState{
+		pid:       pid,
+		sessionID: msg.SessionID,
+		to:        msg.To(),
+		ourHeight: ourHeight,
+		height:    msg.From,
+		count:     msg.Count,
+	})
+}
+
+func (*blocksRequestHandler) PrepareBundle(m message.Message) *bundle.Bundle {
+	return bundle.NewBundle(m)
+}
+
+func (handler *blocksRequestHandler) stop() {
+	handler.lk.Lock()
+	handler.stopped = true
+	handler.lk.Unlock()
+
+	handler.wg.Wait()
+}
+
+func (handler *blocksRequestHandler) startAsync(task func(context.Context)) {
+	handler.lk.Lock()
+	if handler.stopped || handler.ctx.Err() != nil {
+		handler.lk.Unlock()
+
+		return
+	}
+	handler.wg.Add(1)
+	handler.lk.Unlock()
+
+	go func() {
+		defer handler.wg.Done()
+		// A stalled peer must not retain a worker beyond the session timeout.
+		ctx, cancel := context.WithTimeout(handler.ctx, handler.config.SessionTimeout())
+		defer cancel()
+		task(ctx)
+	}()
+}
+
+func (handler *blocksRequestHandler) sendBlocksResponse(resp blocksResponseState) {
+	if handler.ctx.Err() != nil {
+		return
+	}
+
+	for resp.count > 0 {
+		response, err := handler.nextBlocksResponse(resp)
+		if err != nil {
+			rej := message.NewBlocksResponseMessage(message.ResponseCodeRejected,
+				err.Error(), resp.sessionID, 0, nil, nil)
+			handler.sendTerminalResponse(rej, resp.pid)
 
 			return
 		}
@@ -90,44 +150,165 @@ func (handler *blocksRequestHandler) ParseMessage(m message.Message, pid peer.ID
 			break
 		}
 
-		handler.respond(response, pid)
-
-		height += types.Height(response.Count())
-		count -= response.Count()
-		if count <= 0 {
-			break
+		bdl, data, err := handler.encodeBundle(response, resp.pid)
+		if err != nil {
+			return
 		}
+
+		err = handler.trySendResponse(response, bdl, data, resp.pid)
+		if err != nil {
+			if errors.Is(err, network.ErrSendQueueFull) {
+				handler.startAsync(func(ctx context.Context) {
+					handler.runBlocksResponse(ctx, resp, response, bdl, data)
+				})
+			}
+
+			return
+		}
+
+		resp.height += types.Height(response.Count())
+		resp.count -= response.Count()
 	}
 
-	if msg.To() >= ourHeight {
-		lastCert := handler.state.LastCertificate()
-		response := message.NewBlocksResponseMessage(message.ResponseCodeSynced,
-			message.ResponseCodeSynced.String(), msg.SessionID, lastCert.Height(), nil, lastCert)
-
-		handler.respond(response, pid)
-
+	if handler.ctx.Err() != nil {
 		return
 	}
 
-	response := message.NewBlocksResponseMessage(message.ResponseCodeNoMoreBlocks,
-		message.ResponseCodeNoMoreBlocks.String(), msg.SessionID, 0, nil, nil)
-
-	handler.respond(response, pid)
+	handler.sendTerminalResponse(handler.completionResponse(resp), resp.pid)
 }
 
-func (*blocksRequestHandler) PrepareBundle(m message.Message) *bundle.Bundle {
-	return bundle.NewBundle(m)
+func (handler *blocksRequestHandler) runBlocksResponse(
+	ctx context.Context,
+	resp blocksResponseState,
+	pending *message.BlocksResponseMessage,
+	bdl *bundle.Bundle,
+	data []byte,
+) {
+	if err := handler.sendResponseContext(ctx, pending, bdl, data, resp.pid); err != nil {
+		return
+	}
+
+	resp.height += types.Height(pending.Count())
+	resp.count -= pending.Count()
+
+	for resp.count > 0 {
+		if ctx.Err() != nil {
+			return
+		}
+
+		response, err := handler.nextBlocksResponse(resp)
+		if err != nil {
+			rej := message.NewBlocksResponseMessage(message.ResponseCodeRejected,
+				err.Error(), resp.sessionID, 0, nil, nil)
+			if rejBdl, rejData, encErr := handler.encodeBundle(rej, resp.pid); encErr == nil {
+				_ = handler.sendResponseContext(ctx, rej, rejBdl, rejData, resp.pid)
+			}
+
+			return
+		}
+		if response.Count() == 0 {
+			break
+		}
+
+		nextBdl, nextData, err := handler.encodeBundle(response, resp.pid)
+		if err != nil {
+			return
+		}
+
+		if err := handler.sendResponseContext(ctx, response, nextBdl, nextData, resp.pid); err != nil {
+			return
+		}
+
+		resp.height += types.Height(response.Count())
+		resp.count -= response.Count()
+	}
+
+	if ctx.Err() != nil {
+		return
+	}
+
+	completion := handler.completionResponse(resp)
+	compBdl, compData, err := handler.encodeBundle(completion, resp.pid)
+	if err != nil {
+		return
+	}
+
+	_ = handler.sendResponseContext(ctx, completion, compBdl, compData, resp.pid)
 }
 
-func (handler *blocksRequestHandler) respond(msg *message.BlocksResponseMessage, pid peer.ID) {
+func (handler *blocksRequestHandler) nextBlocksResponse(
+	resp blocksResponseState,
+) (*message.BlocksResponseMessage, error) {
+	blockCount := util.Min(handler.config.BlockPerMessage, resp.count)
+	response := message.NewBlocksResponseMessage(message.ResponseCodeMoreBlocks,
+		message.ResponseCodeMoreBlocks.String(), resp.sessionID, resp.height, nil, nil)
+	if err := handler.prepareBlocks(response, blockCount); err != nil {
+		return nil, err
+	}
+
+	return response, nil
+}
+
+func (handler *blocksRequestHandler) completionResponse(resp blocksResponseState) *message.BlocksResponseMessage {
+	if resp.to >= resp.ourHeight {
+		lastCert := handler.state.LastCertificate()
+
+		return message.NewBlocksResponseMessage(message.ResponseCodeSynced,
+			message.ResponseCodeSynced.String(), resp.sessionID, lastCert.Height(), nil, lastCert)
+	}
+
+	return message.NewBlocksResponseMessage(message.ResponseCodeNoMoreBlocks,
+		message.ResponseCodeNoMoreBlocks.String(), resp.sessionID, 0, nil, nil)
+}
+
+func (handler *blocksRequestHandler) sendTerminalResponse(msg *message.BlocksResponseMessage, pid peer.ID) {
+	bdl, data, err := handler.encodeBundle(msg, pid)
+	if err != nil {
+		return
+	}
+
+	err = handler.trySendResponse(msg, bdl, data, pid)
+	if errors.Is(err, network.ErrSendQueueFull) {
+		handler.startAsync(func(ctx context.Context) {
+			_ = handler.sendResponseContext(ctx, msg, bdl, data, pid)
+		})
+	}
+}
+
+func (handler *blocksRequestHandler) trySendResponse(
+	msg *message.BlocksResponseMessage, bdl *bundle.Bundle, data []byte, pid peer.ID,
+) error {
+	if err := handler.trySendBundle(bdl, data, pid); err != nil {
+		return err
+	}
+
+	handler.logResponse(msg, pid)
+
+	return nil
+}
+
+func (handler *blocksRequestHandler) sendResponseContext(
+	ctx context.Context, msg *message.BlocksResponseMessage, bdl *bundle.Bundle, data []byte, pid peer.ID,
+) error {
+	if err := handler.sendBundleContext(ctx, bdl, data, pid); err != nil {
+		return err
+	}
+
+	handler.logResponse(msg, pid)
+
+	return nil
+}
+
+func (handler *blocksRequestHandler) logResponse(msg *message.BlocksResponseMessage, pid peer.ID) {
 	if msg.ResponseCode == message.ResponseCodeRejected {
 		handler.logger.Debug("rejecting block request message", "msg", msg,
 			"pid", pid, "reason", msg.Reason)
-
-		handler.sendTo(msg, pid)
 	} else {
 		handler.logger.Info("responding block request message", "msg", msg, "pid", pid)
-
-		handler.sendTo(msg, pid)
 	}
+}
+
+func (handler *blocksRequestHandler) respond(msg *message.BlocksResponseMessage, pid peer.ID) {
+	handler.logResponse(msg, pid)
+	handler.sendTo(msg, pid)
 }

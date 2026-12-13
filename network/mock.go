@@ -86,6 +86,55 @@ func (m *MockNetwork) SendTo(data []byte, pid lp2pcore.PeerID) {
 	}
 }
 
+func (m *MockNetwork) deliverDirect(data []byte, pid lp2pcore.PeerID) {
+	m.lk.RLock()
+	net, exists := m.OtherNets[pid]
+	m.lk.RUnlock()
+
+	if exists {
+		event := &StreamMessage{
+			From:   m.ID,
+			Reader: io.NopCloser(bytes.NewReader(data)),
+		}
+
+		net.EventPipe.Send(event)
+	}
+}
+
+func (m *MockNetwork) TrySendTo(data []byte, pid lp2pcore.PeerID) error {
+	select {
+	case m.PublishCh <- PublishData{
+		Data:   data,
+		Target: &pid,
+	}:
+	default:
+		return ErrSendQueueFull
+	}
+
+	m.deliverDirect(data, pid)
+
+	return nil
+}
+
+func (m *MockNetwork) SendToContext(ctx context.Context, data []byte, pid lp2pcore.PeerID) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case m.PublishCh <- PublishData{
+		Data:   data,
+		Target: &pid,
+	}:
+	}
+
+	m.deliverDirect(data, pid)
+
+	return nil
+}
+
 func (m *MockNetwork) Broadcast(data []byte, _ TopicID) {
 	m.lk.RLock()
 	defer m.lk.RUnlock()

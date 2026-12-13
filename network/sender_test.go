@@ -1,6 +1,7 @@
 package network
 
 import (
+	"context"
 	"fmt"
 	"sync"
 	"testing"
@@ -165,4 +166,110 @@ func TestSendToAfterQueueDrained(t *testing.T) {
 		return len(fake.messagesTo(pid)) == 2
 	}, 10*time.Second, 5*time.Millisecond)
 	assert.Equal(t, []string{"first", "second"}, fake.messagesTo(pid))
+}
+
+func TestTrySendToReportsQueueFull(t *testing.T) {
+	ts := testsuite.NewTestSuite(t)
+
+	pid := ts.RandPeerID()
+	gate := make(chan struct{})
+	fake := &fakeSender{blockPeers: map[lp2ppeer.ID]chan struct{}{pid: gate}}
+	net := makeTestSender(t, fake)
+	net.sender.maxPending = 2
+
+	require.NoError(t, net.TrySendTo([]byte("msg-0"), pid))
+	require.NoError(t, net.TrySendTo([]byte("msg-1"), pid))
+	require.ErrorIs(t, net.TrySendTo([]byte("msg-2"), pid), ErrSendQueueFull)
+
+	close(gate)
+	require.Eventually(t, func() bool {
+		return len(fake.messagesTo(pid)) == 2
+	}, 10*time.Second, 5*time.Millisecond)
+
+	require.NoError(t, net.TrySendTo([]byte("msg-2"), pid))
+	require.Eventually(t, func() bool {
+		return len(fake.messagesTo(pid)) == 3
+	}, 10*time.Second, 5*time.Millisecond)
+	assert.Equal(t, []string{"msg-0", "msg-1", "msg-2"}, fake.messagesTo(pid))
+}
+
+func TestSendToContextWaitsForSpaceAndKeepsOrder(t *testing.T) {
+	ts := testsuite.NewTestSuite(t)
+
+	pid := ts.RandPeerID()
+	gate := make(chan struct{})
+	fake := &fakeSender{blockPeers: map[lp2ppeer.ID]chan struct{}{pid: gate}}
+	net := makeTestSender(t, fake)
+	net.sender.maxPending = 2
+
+	const count = 10
+	expected := make([]string, 0, count)
+	done := make(chan error, 1)
+	go func() {
+		for i := range count {
+			if err := net.SendToContext(t.Context(), []byte(fmt.Sprintf("msg-%d", i)), pid); err != nil {
+				done <- err
+
+				return
+			}
+		}
+		done <- nil
+	}()
+
+	for i := range count {
+		expected = append(expected, fmt.Sprintf("msg-%d", i))
+	}
+
+	require.Eventually(t, func() bool {
+		net.sender.lk.Lock()
+		defer net.sender.lk.Unlock()
+
+		_, hasWaiter := net.sender.waiters[pid]
+
+		return hasWaiter
+	}, 10*time.Second, 5*time.Millisecond)
+
+	close(gate)
+	require.NoError(t, <-done)
+	require.Eventually(t, func() bool {
+		return len(fake.messagesTo(pid)) == count
+	}, 10*time.Second, 5*time.Millisecond)
+	assert.Equal(t, expected, fake.messagesTo(pid))
+}
+
+func TestSendToContextRespectsCancellation(t *testing.T) {
+	ts := testsuite.NewTestSuite(t)
+
+	pid := ts.RandPeerID()
+	gate := make(chan struct{})
+	fake := &fakeSender{blockPeers: map[lp2ppeer.ID]chan struct{}{pid: gate}}
+	net := makeTestSender(t, fake)
+	net.sender.maxPending = 2
+
+	require.NoError(t, net.TrySendTo([]byte("msg-0"), pid))
+	require.NoError(t, net.TrySendTo([]byte("msg-1"), pid))
+
+	ctx, cancel := context.WithCancel(t.Context())
+	errCh := make(chan error, 1)
+	go func() {
+		errCh <- net.SendToContext(ctx, []byte("msg-2"), pid)
+	}()
+
+	require.Eventually(t, func() bool {
+		net.sender.lk.Lock()
+		defer net.sender.lk.Unlock()
+
+		_, hasWaiter := net.sender.waiters[pid]
+
+		return hasWaiter
+	}, 10*time.Second, 5*time.Millisecond)
+
+	cancel()
+	require.ErrorIs(t, <-errCh, context.Canceled)
+
+	close(gate)
+	require.Eventually(t, func() bool {
+		return len(fake.messagesTo(pid)) == 2
+	}, 10*time.Second, 5*time.Millisecond)
+	assert.Equal(t, []string{"msg-0", "msg-1"}, fake.messagesTo(pid))
 }
