@@ -143,6 +143,7 @@ type Network interface {
 	Protect(lp2pcore.PeerID, string)
 	Broadcast([]byte, TopicID)
 	SendTo([]byte, lp2pcore.PeerID)
+	MaxStreamMessageSize() int
 	JoinTopic(TopicID, PropagationEvaluator) error
 	CloseConnection(lp2pcore.PeerID)
 	SelfID() lp2pcore.PeerID

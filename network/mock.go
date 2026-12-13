@@ -29,6 +29,8 @@ type MockNetwork struct {
 	PublishCh chan PublishData
 	EventPipe pipeline.Pipeline[Event]
 	OtherNets map[lp2ppeer.ID]*MockNetwork
+
+	StreamSizeLimit int
 }
 
 func MockingNetwork(ts *testsuite.TestSuite, pid lp2ppeer.ID) *MockNetwork {
@@ -38,6 +40,8 @@ func MockingNetwork(ts *testsuite.TestSuite, pid lp2ppeer.ID) *MockNetwork {
 		EventPipe: pipeline.New[Event](context.Background()),
 		OtherNets: make(map[lp2ppeer.ID]*MockNetwork),
 		ID:        pid,
+
+		StreamSizeLimit: DefaultConfig().MaxStreamMessageSize,
 	}
 }
 
@@ -55,6 +59,10 @@ func (*MockNetwork) JoinTopic(_ TopicID, _ PropagationEvaluator) error {
 
 func (m *MockNetwork) SelfID() lp2ppeer.ID {
 	return m.ID
+}
+
+func (m *MockNetwork) MaxStreamMessageSize() int {
+	return m.StreamSizeLimit
 }
 
 func (m *MockNetwork) SendTo(data []byte, pid lp2pcore.PeerID) {

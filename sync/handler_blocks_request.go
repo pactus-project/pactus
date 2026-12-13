@@ -78,17 +78,22 @@ func (handler *blocksRequestHandler) ParseMessage(m message.Message, pid peer.ID
 	count := msg.Count
 	for {
 		blockCount := util.Min(handler.config.BlockPerMessage, count)
-		blocksData := handler.prepareBlocks(height, blockCount)
-		if len(blocksData) == 0 {
+		response := message.NewBlocksResponseMessage(message.ResponseCodeMoreBlocks,
+			message.ResponseCodeMoreBlocks.String(), msg.SessionID, height, nil, nil)
+		if err := handler.prepareBlocks(response, blockCount); err != nil {
+			handler.respond(message.NewBlocksResponseMessage(message.ResponseCodeRejected,
+				err.Error(), msg.SessionID, 0, nil, nil), pid)
+
+			return
+		}
+		if response.Count() == 0 {
 			break
 		}
 
-		response := message.NewBlocksResponseMessage(message.ResponseCodeMoreBlocks,
-			message.ResponseCodeMoreBlocks.String(), msg.SessionID, height, blocksData, nil)
 		handler.respond(response, pid)
 
-		height += types.Height(len(blocksData))
-		count -= uint32(len(blocksData))
+		height += types.Height(response.Count())
+		count -= response.Count()
 		if count <= 0 {
 			break
 		}

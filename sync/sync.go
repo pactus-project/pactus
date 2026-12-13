@@ -628,7 +628,8 @@ func (sync *synchronizer) tryCommitBlocks() {
 	}
 }
 
-func (sync *synchronizer) prepareBlocks(from types.Height, count uint32) [][]byte {
+func (sync *synchronizer) prepareBlocks(response *message.BlocksResponseMessage, count uint32) error {
+	from := response.From
 	ourHeight := sync.stateHeight()
 
 	if from > ourHeight {
@@ -641,6 +642,17 @@ func (sync *synchronizer) prepareBlocks(from types.Height, count uint32) [][]byt
 		count = uint32(ourHeight - from + 1)
 	}
 
+	bdl := sync.prepareBundle(response)
+	header, err := bdl.Encode()
+	if err != nil {
+		return err
+	}
+
+	// CBOR byte strings use at most five header bytes up to the stream limit.
+	// The blocks array and the bundle's message length can each grow by four bytes.
+	const maxHeaderSize = 5
+	limit := sync.network.MaxStreamMessageSize()
+	remaining := limit - len(header) - 2*(maxHeaderSize-1)
 	blocks := make([][]byte, 0, count)
 
 	for height := from; height < from+types.Height(count); height++ {
@@ -651,10 +663,34 @@ func (sync *synchronizer) prepareBlocks(from types.Height, count uint32) [][]byt
 			return nil
 		}
 
-		blocks = append(blocks, cBlk.Data)
+		if len(cBlk.Data) <= remaining-maxHeaderSize {
+			blocks = append(blocks, cBlk.Data)
+			remaining -= len(cBlk.Data) + maxHeaderSize
+
+			continue
+		}
+		if len(blocks) > 0 {
+			break
+		}
+
+		// Check the exact size before rejecting a single block near the limit.
+		if len(cBlk.Data) < limit {
+			response.BlocksData = [][]byte{cBlk.Data}
+			data, err := bdl.Encode()
+			if err != nil {
+				return err
+			}
+			if len(data) <= limit {
+				return nil
+			}
+		}
+
+		return fmt.Errorf("block at height %v exceeds stream message size limit", height)
 	}
 
-	return blocks
+	response.BlocksData = blocks
+
+	return nil
 }
 
 func (sync *synchronizer) blockTopicEvaluator(msg *network.GossipMessage) network.PropagationPolicy {

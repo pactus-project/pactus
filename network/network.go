@@ -517,6 +517,10 @@ func (n *network) SendTo(msg []byte, pid lp2pcore.PeerID) {
 	n.sender.enqueue(msg, pid)
 }
 
+func (n *network) MaxStreamMessageSize() int {
+	return int(n.stream.maxMessageSize)
+}
+
 // Broadcast sends a message to all peers subscribed to a specific topic asynchronously.
 // It uses a goroutine to ensure that if broadcasting is blocked, receiving messages won't be blocked.
 func (n *network) Broadcast(msg []byte, topicID TopicID) {

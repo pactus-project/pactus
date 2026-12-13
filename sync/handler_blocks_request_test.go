@@ -1,14 +1,17 @@
 package sync
 
 import (
+	"bytes"
 	"fmt"
 	"testing"
 
+	"github.com/pactus-project/pactus/sync/bundle"
 	"github.com/pactus-project/pactus/sync/bundle/message"
 	"github.com/pactus-project/pactus/sync/peerset/peer/service"
 	"github.com/pactus-project/pactus/sync/peerset/peer/status"
 	"github.com/pactus-project/pactus/types"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestHandlerBlocksRequestParsingMessages(t *testing.T) {
@@ -141,6 +144,57 @@ func TestHandlerBlocksRequestParsingMessages(t *testing.T) {
 			assert.Equal(t, message.ResponseCodeNoMoreBlocks, msg2.Message.(*message.BlocksResponseMessage).ResponseCode)
 		})
 	})
+}
+
+func TestHandlerBlocksRequestStreamLimit(t *testing.T) {
+	td := setup(t, nil)
+	pid := td.addPeer(t, status.StatusKnown, service.New(service.None))
+	first, err := td.state.CommittedBlock(1)
+	require.NoError(t, err)
+	second, err := td.state.CommittedBlock(2)
+	require.NoError(t, err)
+
+	// The raw blocks fit together, but their encoded response does not.
+	td.network.StreamSizeLimit = len(first.Data) + len(second.Data)
+	td.receivingNewMessage(td.sync, message.NewBlocksRequestMessage(42, 1, 2), pid)
+	for i, want := range [][]byte{first.Data, second.Data} {
+		require.NotEmpty(t, td.network.PublishCh)
+		data := <-td.network.PublishCh
+		require.LessOrEqual(t, len(data.Data), td.network.StreamSizeLimit)
+		bdl := new(bundle.Bundle)
+		_, err := bdl.Decode(bytes.NewReader(data.Data))
+		require.NoError(t, err)
+		res := bdl.Message.(*message.BlocksResponseMessage)
+		require.Equal(t, message.ResponseCodeMoreBlocks, res.ResponseCode)
+		assert.Equal(t, 42, res.SessionID)
+		assert.Equal(t, types.Height(i+1), res.From)
+		assert.Equal(t, [][]byte{want}, res.BlocksData)
+	}
+	bdl := td.shouldPublishMessageWithThisType(t, message.TypeBlocksResponse)
+	assert.Equal(t, message.ResponseCodeNoMoreBlocks, bdl.Message.(*message.BlocksResponseMessage).ResponseCode)
+
+	// The last block fits exactly at the limit.
+	height := td.state.LastBlockHeight()
+	last, err := td.state.CommittedBlock(height)
+	require.NoError(t, err)
+	response := message.NewBlocksResponseMessage(message.ResponseCodeMoreBlocks,
+		message.ResponseCodeMoreBlocks.String(), 43, height, [][]byte{last.Data}, nil)
+	encoded, err := td.sync.prepareBundle(response).Encode()
+	require.NoError(t, err)
+	td.network.StreamSizeLimit = len(encoded)
+	req := message.NewBlocksRequestMessage(43, height, 1)
+	td.receivingNewMessage(td.sync, req, pid)
+	bdl = td.shouldPublishMessageWithThisType(t, message.TypeBlocksResponse)
+	assert.Equal(t, response, bdl.Message)
+	bdl = td.shouldPublishMessageWithThisType(t, message.TypeBlocksResponse)
+	assert.Equal(t, message.ResponseCodeSynced, bdl.Message.(*message.BlocksResponseMessage).ResponseCode)
+
+	// One byte less must reject the request without claiming the peer is synced.
+	td.network.StreamSizeLimit--
+	td.receivingNewMessage(td.sync, req, pid)
+	bdl = td.shouldPublishMessageWithThisType(t, message.TypeBlocksResponse)
+	assert.Equal(t, message.ResponseCodeRejected, bdl.Message.(*message.BlocksResponseMessage).ResponseCode)
+	td.shouldNotPublishAnyMessage(t)
 }
 
 func TestHandlerBlocksRequestRateLimit(t *testing.T) {
