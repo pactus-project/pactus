@@ -1,7 +1,6 @@
 package network
 
 import (
-	"context"
 	"io"
 
 	lp2pcore "github.com/libp2p/go-libp2p/core"
@@ -144,9 +143,6 @@ type Network interface {
 	Protect(lp2pcore.PeerID, string)
 	Broadcast([]byte, TopicID)
 	SendTo([]byte, lp2pcore.PeerID)
-	TrySendTo([]byte, lp2pcore.PeerID) error
-	SendToContext(context.Context, []byte, lp2pcore.PeerID) error
-	MaxStreamMessageSize() int
 	JoinTopic(TopicID, PropagationEvaluator) error
 	CloseConnection(lp2pcore.PeerID)
 	SelfID() lp2pcore.PeerID

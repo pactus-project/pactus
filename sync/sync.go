@@ -41,6 +41,17 @@ import (
 // maxBlocksRequestPeers bounds the number of peers tracked by the blocks request limit.
 const maxBlocksRequestPeers = 1024
 
+// Only block responses need to wait for queue space. Other transports can
+// continue to implement Network with just the ordinary SendTo path.
+type blockResponseSender interface {
+	TrySendTo([]byte, peer.ID) error
+	SendToContext(context.Context, []byte, peer.ID) error
+}
+
+type streamSizeLimiter interface {
+	MaxStreamMessageSize() int
+}
+
 type synchronizer struct {
 	ctx              context.Context
 	cancel           context.CancelFunc
@@ -246,8 +257,12 @@ func (sync *synchronizer) trySendBundle(bdl *bundle.Bundle, data []byte, pid pee
 	if err := sync.ctx.Err(); err != nil {
 		return err
 	}
-	if err := sync.network.TrySendTo(data, pid); err != nil {
-		return err
+	if sender, ok := sync.network.(blockResponseSender); ok {
+		if err := sender.TrySendTo(data, pid); err != nil {
+			return err
+		}
+	} else {
+		sync.network.SendTo(data, pid)
 	}
 
 	sync.recordSent(bdl, data, pid)
@@ -261,8 +276,12 @@ func (sync *synchronizer) sendBundleContext(
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if err := sync.network.SendToContext(ctx, data, pid); err != nil {
-		return err
+	if sender, ok := sync.network.(blockResponseSender); ok {
+		if err := sender.SendToContext(ctx, data, pid); err != nil {
+			return err
+		}
+	} else {
+		sync.network.SendTo(data, pid)
 	}
 
 	sync.recordSent(bdl, data, pid)
@@ -718,7 +737,10 @@ func (sync *synchronizer) prepareBlocks(response *message.BlocksResponseMessage,
 	// CBOR byte strings use at most five header bytes up to the stream limit.
 	// The blocks array and the bundle's message length can each grow by four bytes.
 	const maxHeaderSize = 5
-	limit := sync.network.MaxStreamMessageSize()
+	limit := network.DefaultConfig().MaxStreamMessageSize
+	if limiter, ok := sync.network.(streamSizeLimiter); ok {
+		limit = limiter.MaxStreamMessageSize()
+	}
 	remaining := limit - len(header) - 2*(maxHeaderSize-1)
 	blocks := make([][]byte, 0, count)
 

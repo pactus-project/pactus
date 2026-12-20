@@ -10,7 +10,6 @@
 package network
 
 import (
-	context "context"
 	reflect "reflect"
 
 	core "github.com/libp2p/go-libp2p/core"
@@ -129,20 +128,6 @@ func (m *MockNetwork) JoinTopic(arg0 TopicID, arg1 PropagationEvaluator) error {
 func (mr *MockNetworkMockRecorder) JoinTopic(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "JoinTopic", reflect.TypeOf((*MockNetwork)(nil).JoinTopic), arg0, arg1)
-}
-
-// MaxStreamMessageSize mocks base method.
-func (m *MockNetwork) MaxStreamMessageSize() int {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "MaxStreamMessageSize")
-	ret0, _ := ret[0].(int)
-	return ret0
-}
-
-// MaxStreamMessageSize indicates an expected call of MaxStreamMessageSize.
-func (mr *MockNetworkMockRecorder) MaxStreamMessageSize() *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MaxStreamMessageSize", reflect.TypeOf((*MockNetwork)(nil).MaxStreamMessageSize))
 }
 
 // Name mocks base method.
@@ -267,20 +252,6 @@ func (mr *MockNetworkMockRecorder) SendTo(arg0, arg1 any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendTo", reflect.TypeOf((*MockNetwork)(nil).SendTo), arg0, arg1)
 }
 
-// SendToContext mocks base method.
-func (m *MockNetwork) SendToContext(arg0 context.Context, arg1 []byte, arg2 core.PeerID) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SendToContext", arg0, arg1, arg2)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// SendToContext indicates an expected call of SendToContext.
-func (mr *MockNetworkMockRecorder) SendToContext(arg0, arg1, arg2 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SendToContext", reflect.TypeOf((*MockNetwork)(nil).SendToContext), arg0, arg1, arg2)
-}
-
 // Start mocks base method.
 func (m *MockNetwork) Start() error {
 	m.ctrl.T.Helper()
@@ -305,18 +276,4 @@ func (m *MockNetwork) Stop() {
 func (mr *MockNetworkMockRecorder) Stop() *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Stop", reflect.TypeOf((*MockNetwork)(nil).Stop))
-}
-
-// TrySendTo mocks base method.
-func (m *MockNetwork) TrySendTo(arg0 []byte, arg1 core.PeerID) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "TrySendTo", arg0, arg1)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// TrySendTo indicates an expected call of TrySendTo.
-func (mr *MockNetworkMockRecorder) TrySendTo(arg0, arg1 any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TrySendTo", reflect.TypeOf((*MockNetwork)(nil).TrySendTo), arg0, arg1)
 }

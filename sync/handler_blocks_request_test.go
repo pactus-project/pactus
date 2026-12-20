@@ -151,6 +151,19 @@ func TestHandlerBlocksRequestParsingMessages(t *testing.T) {
 	})
 }
 
+func TestHandlerBlocksRequestBasicNetwork(t *testing.T) {
+	td := setup(t, nil)
+	pid := td.addPeer(t, status.StatusKnown, service.New(service.None))
+	// Hide the optional queue and size methods behind the original interface.
+	td.sync.network = struct{ network.Network }{td.network}
+	td.receivingNewMessage(td.sync, message.NewBlocksRequestMessage(42, 1, 1), pid)
+
+	for _, code := range []message.ResponseCode{message.ResponseCodeMoreBlocks, message.ResponseCodeNoMoreBlocks} {
+		bdl := td.shouldPublishMessageWithThisType(t, message.TypeBlocksResponse)
+		require.Equal(t, code, bdl.Message.(*message.BlocksResponseMessage).ResponseCode)
+	}
+}
+
 func TestHandlerBlocksRequestStreamLimit(t *testing.T) {
 	td := setup(t, nil)
 	pid := td.addPeer(t, status.StatusKnown, service.New(service.None))

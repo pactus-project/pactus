@@ -51,11 +51,6 @@ func NewFakeNetwork(ts *testsuite.TestSuite, pid lp2ppeer.ID) *FakeNetwork {
 		return fake.ID
 	}).AnyTimes()
 	fake.EXPECT().SendTo(gomock.Any(), gomock.Any()).Do(fake.sendTo).AnyTimes()
-	fake.EXPECT().MaxStreamMessageSize().DoAndReturn(func() int {
-		return fake.StreamSizeLimit
-	}).AnyTimes()
-	fake.EXPECT().TrySendTo(gomock.Any(), gomock.Any()).DoAndReturn(fake.trySendTo).AnyTimes()
-	fake.EXPECT().SendToContext(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(fake.sendToContext).AnyTimes()
 	fake.EXPECT().Broadcast(gomock.Any(), gomock.Any()).Do(fake.broadcast).AnyTimes()
 	fake.EXPECT().CloseConnection(gomock.Any()).Do(fake.closeConnection).AnyTimes()
 	fake.EXPECT().NumConnectedPeers().DoAndReturn(fake.numOtherNets).AnyTimes()
@@ -89,7 +84,11 @@ func (fake *FakeNetwork) deliverDirect(data []byte, pid lp2pcore.PeerID) {
 	}
 }
 
-func (fake *FakeNetwork) trySendTo(data []byte, pid lp2pcore.PeerID) error {
+func (fake *FakeNetwork) MaxStreamMessageSize() int {
+	return fake.StreamSizeLimit
+}
+
+func (fake *FakeNetwork) TrySendTo(data []byte, pid lp2pcore.PeerID) error {
 	select {
 	case fake.PublishCh <- PublishData{
 		Data:   data,
@@ -104,7 +103,7 @@ func (fake *FakeNetwork) trySendTo(data []byte, pid lp2pcore.PeerID) error {
 	return nil
 }
 
-func (fake *FakeNetwork) sendToContext(ctx context.Context, data []byte, pid lp2pcore.PeerID) error {
+func (fake *FakeNetwork) SendToContext(ctx context.Context, data []byte, pid lp2pcore.PeerID) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
