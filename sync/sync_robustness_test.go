@@ -34,15 +34,15 @@ var errTest = errors.New("test error")
 
 // topicNetwork records the topics that the synchronizer joins, and it can refuse one of them.
 type topicNetwork struct {
-	*network.MockNetwork
+	*network.FakeNetwork
 
 	failTopic  network.TopicID
 	evaluators map[network.TopicID]network.PropagationEvaluator
 }
 
-func newTopicNetwork(mock *network.MockNetwork, failTopic network.TopicID) *topicNetwork {
+func newTopicNetwork(mock *network.FakeNetwork, failTopic network.TopicID) *topicNetwork {
 	return &topicNetwork{
-		MockNetwork: mock,
+		FakeNetwork: mock,
 		failTopic:   failTopic,
 		evaluators:  make(map[network.TopicID]network.PropagationEvaluator),
 	}
@@ -103,7 +103,7 @@ func encodeBundle(t *testing.T, msg message.Message) []byte {
 // registerConnection registers the peer in the mocked network,
 // so that it is possible to know if the connection is closed.
 func (td *testData) registerConnection(pid peer.ID) {
-	td.network.OtherNets[pid] = network.MockingNetwork(td.TestSuite, pid)
+	td.network.OtherNets[pid] = network.NewFakeNetwork(td.TestSuite, pid)
 }
 
 func TestStartFailures(t *testing.T) {
@@ -168,7 +168,7 @@ func TestNewSynchronizerFailures(t *testing.T) {
 
 		ts := testsuite.NewTestSuite(t)
 		_, err := NewSynchronizer(t.Context(), conf, nil, nil, nil, nil,
-			network.MockingNetwork(ts, ts.RandPeerID()), nil, nil)
+			network.NewFakeNetwork(ts, ts.RandPeerID()), nil, nil)
 		require.Error(t, err)
 	})
 }
@@ -707,7 +707,7 @@ func TestNewSynchronizerWithInvalidCacheSize(t *testing.T) {
 	conf.BlockPerSession = 0
 
 	_, err := NewSynchronizer(t.Context(), conf, nil, state.NewFakeState(ts), nil, nil,
-		network.MockingNetwork(ts, ts.RandPeerID()), pipeline.New[message.Message](t.Context()),
+		network.NewFakeNetwork(ts, ts.RandPeerID()), pipeline.New[message.Message](t.Context()),
 		pipeline.New[network.Event](t.Context()))
 
 	require.Error(t, err)

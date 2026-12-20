@@ -237,7 +237,7 @@ func TestHandlerBlocksRequestRateLimit(t *testing.T) {
 // boundedNetwork is a local fake network with a small bounded send queue and
 // no real network activity.
 type boundedNetwork struct {
-	*network.MockNetwork
+	*network.FakeNetwork
 
 	queue       chan network.PublishData
 	waiting     chan struct{}
@@ -245,9 +245,9 @@ type boundedNetwork struct {
 	sendToCalls atomic.Int64
 }
 
-func newBoundedNetwork(mock *network.MockNetwork, capacity int) *boundedNetwork {
+func newBoundedNetwork(mock *network.FakeNetwork, capacity int) *boundedNetwork {
 	return &boundedNetwork{
-		MockNetwork: mock,
+		FakeNetwork: mock,
 		queue:       make(chan network.PublishData, capacity),
 		waiting:     make(chan struct{}, 16),
 	}

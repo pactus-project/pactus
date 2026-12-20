@@ -36,7 +36,7 @@ type testData struct {
 	state     *state.FakeState
 	consV1Mgr *manager.FakeConsensusManager
 	consV2Mgr *manager.FakeConsensusManager
-	network   *network.MockNetwork
+	network   *network.FakeNetwork
 	sync      *synchronizer
 }
 
@@ -77,7 +77,7 @@ func setup(t *testing.T, config *Config) *testData {
 		return state.FakeHeight + 1, ts.RandRound()
 	}).AnyTimes()
 
-	mockNetwork := network.MockingNetwork(ts, ts.RandPeerID())
+	mockNetwork := network.NewFakeNetwork(ts, ts.RandPeerID())
 	broadcastPipe := pipeline.New[message.Message](t.Context())
 
 	syncInst, err := NewSynchronizer(t.Context(), config, valKeys,
@@ -104,7 +104,7 @@ func setup(t *testing.T, config *Config) *testData {
 	return td
 }
 
-func shouldPublishMessageWithThisType(t *testing.T, net *network.MockNetwork, msgType message.Type) *bundle.Bundle {
+func shouldPublishMessageWithThisType(t *testing.T, net *network.FakeNetwork, msgType message.Type) *bundle.Bundle {
 	t.Helper()
 
 	timer := time.NewTimer(3 * time.Second)
@@ -155,7 +155,7 @@ func (td *testData) shouldPublishMessageWithThisType(t *testing.T, msgType messa
 	return shouldPublishMessageWithThisType(t, td.network, msgType)
 }
 
-func shouldNotPublishAnyMessage(t *testing.T, net *network.MockNetwork) {
+func shouldNotPublishAnyMessage(t *testing.T, net *network.FakeNetwork) {
 	t.Helper()
 
 	timer := time.NewTimer(3 * time.Millisecond)
