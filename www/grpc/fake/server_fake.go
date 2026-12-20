@@ -32,7 +32,7 @@ func NewFakeGRPCServer(t *testing.T, ts *testsuite.TestSuite, conf *grpc.Config)
 	t.Chdir(util.TempDirPath())
 
 	fakeState := state.NewFakeState(ts)
-	fakeNetwork := network.MockingNetwork(ts, ts.RandPeerID())
+	fakeNetwork := network.NewFakeNetwork(ts, ts.RandPeerID())
 	fakeSync := sync.NewFakeSync(ts)
 	fakeConsMgr := consmgr.NewFakeConsensusManager(ts)
 	fakeCons := consensus.NewFakeConsensus(ts)
