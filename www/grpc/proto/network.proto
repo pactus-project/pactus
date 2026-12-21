@@ -30,8 +30,7 @@ service Network {
 }
 
 // Request message for retrieving overall network information.
-message GetNetworkInfoRequest {
-}
+message GetNetworkInfoRequest {}
 
 // Response message contains information about the overall network.
 message GetNetworkInfoResponse {
@@ -88,6 +87,8 @@ message GetNodeInfoResponse {
   uint64 current_time = 16;
   // Name of the P2P network.
   string network_name = 17;
+  // List of validator addresses configured on this node.
+  repeated string validator_addresses = 18;
 }
 
 // ZMQPublisherInfo contains information about a ZeroMQ publisher.

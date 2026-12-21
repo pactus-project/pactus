@@ -1011,7 +1011,7 @@ proto.pactus.GetNodeInfoRequest.serializeBinaryToWriter = function(message, writ
  * @private {!Array<number>}
  * @const
  */
-proto.pactus.GetNodeInfoResponse.repeatedFields_ = [8,9,15];
+proto.pactus.GetNodeInfoResponse.repeatedFields_ = [8,9,15,18];
 
 
 
@@ -1058,7 +1058,8 @@ connectionInfo: (f = msg.getConnectionInfo()) && proto.pactus.ConnectionInfo.toO
 zmqPublishersList: jspb.Message.toObjectList(msg.getZmqPublishersList(),
     proto.pactus.ZMQPublisherInfo.toObject, includeInstance),
 currentTime: jspb.Message.getFieldWithDefault(msg, 16, 0),
-networkName: jspb.Message.getFieldWithDefault(msg, 17, "")
+networkName: jspb.Message.getFieldWithDefault(msg, 17, ""),
+validatorAddressesList: (f = jspb.Message.getRepeatedField(msg, 18)) == null ? undefined : f
   };
 
   if (includeInstance) {
@@ -1152,6 +1153,10 @@ proto.pactus.GetNodeInfoResponse.deserializeBinaryFromReader = function(msg, rea
     case 17:
       var value = /** @type {string} */ (reader.readStringRequireUtf8());
       msg.setNetworkName(value);
+      break;
+    case 18:
+      var value = /** @type {string} */ (reader.readStringRequireUtf8());
+      msg.addValidatorAddresses(value);
       break;
     default:
       reader.skipField();
@@ -1279,6 +1284,13 @@ proto.pactus.GetNodeInfoResponse.serializeBinaryToWriter = function(message, wri
   if (f.length > 0) {
     writer.writeString(
       17,
+      f
+    );
+  }
+  f = message.getValidatorAddressesList();
+  if (f.length > 0) {
+    writer.writeRepeatedString(
+      18,
       f
     );
   }
@@ -1611,6 +1623,43 @@ proto.pactus.GetNodeInfoResponse.prototype.getNetworkName = function() {
  */
 proto.pactus.GetNodeInfoResponse.prototype.setNetworkName = function(value) {
   return jspb.Message.setProto3StringField(this, 17, value);
+};
+
+
+/**
+ * repeated string validator_addresses = 18;
+ * @return {!Array<string>}
+ */
+proto.pactus.GetNodeInfoResponse.prototype.getValidatorAddressesList = function() {
+  return /** @type {!Array<string>} */ (jspb.Message.getRepeatedField(this, 18));
+};
+
+
+/**
+ * @param {!Array<string>} value
+ * @return {!proto.pactus.GetNodeInfoResponse} returns this
+ */
+proto.pactus.GetNodeInfoResponse.prototype.setValidatorAddressesList = function(value) {
+  return jspb.Message.setField(this, 18, value || []);
+};
+
+
+/**
+ * @param {string} value
+ * @param {number=} opt_index
+ * @return {!proto.pactus.GetNodeInfoResponse} returns this
+ */
+proto.pactus.GetNodeInfoResponse.prototype.addValidatorAddresses = function(value, opt_index) {
+  return jspb.Message.addToRepeatedField(this, 18, value, opt_index);
+};
+
+
+/**
+ * Clears the list making it empty but non-null.
+ * @return {!proto.pactus.GetNodeInfoResponse} returns this
+ */
+proto.pactus.GetNodeInfoResponse.prototype.clearValidatorAddressesList = function() {
+  return this.setValidatorAddressesList([]);
 };
 
 

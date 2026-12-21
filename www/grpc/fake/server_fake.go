@@ -23,6 +23,14 @@ type FakeGRPCServer struct {
 	FakeConsMgr   *consmgr.FakeConsensusManager
 	FakeWalletMgr *wltmgr.FakeWalletManager
 	Server        *grpc.Server
+
+	consInstances []consensus.ConsensusReader
+}
+
+// SetConsensusInstances overrides the consensus instances that the fake
+// consensus manager reports. By default, only a single instance is registered.
+func (s *FakeGRPCServer) SetConsensusInstances(instances []consensus.ConsensusReader) {
+	s.consInstances = instances
 }
 
 func NewFakeGRPCServer(t *testing.T, ts *testsuite.TestSuite, conf *grpc.Config) *FakeGRPCServer {
@@ -48,7 +56,20 @@ func NewFakeGRPCServer(t *testing.T, ts *testsuite.TestSuite, conf *grpc.Config)
 	pub, _ := ts.RandBLSKeyPair()
 	fakeCons.EXPECT().ConsensusKey().Return(pub).AnyTimes()
 
-	fakeConsMgr.EXPECT().Instances().Return([]consensus.ConsensusReader{fakeCons}).AnyTimes()
+	fakeGRPCServer := &FakeGRPCServer{
+		FakeState:     fakeState,
+		FakeSync:      fakeSync,
+		FakeCons:      fakeCons,
+		FakeConsMgr:   fakeConsMgr,
+		FakeWalletMgr: fakeWalletMgr,
+	}
+	fakeGRPCServer.consInstances = []consensus.ConsensusReader{fakeCons}
+
+	fakeConsMgr.EXPECT().Instances().DoAndReturn(
+		func() []consensus.ConsensusReader {
+			return fakeGRPCServer.consInstances
+		},
+	).AnyTimes()
 
 	zmqPublishers := []zmq.Publisher{
 		zmq.MockingPublisher("zmq_address", "zmq_topic", 100),
@@ -64,12 +85,7 @@ func NewFakeGRPCServer(t *testing.T, ts *testsuite.TestSuite, conf *grpc.Config)
 		server.StopServer()
 	})
 
-	return &FakeGRPCServer{
-		FakeState:     fakeState,
-		FakeSync:      fakeSync,
-		FakeCons:      fakeCons,
-		FakeConsMgr:   fakeConsMgr,
-		FakeWalletMgr: fakeWalletMgr,
-		Server:        server,
-	}
+	fakeGRPCServer.Server = server
+
+	return fakeGRPCServer
 }

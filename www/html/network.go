@@ -133,6 +133,11 @@ func (s *Server) NodeHandler(w http.ResponseWriter, r *http.Request) {
 		tmk.addRowString(fmt.Sprint(i), la)
 	}
 
+	tmk.addRowString("Validator Addresses", "---")
+	for i, va := range res.ValidatorAddresses {
+		tmk.addRowString(fmt.Sprint(i), va)
+	}
+
 	s.writeHTML(w, tmk.html())
 }
 

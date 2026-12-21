@@ -334,9 +334,11 @@ type GetNodeInfoResponse struct {
 	// Current Unix timestamp of the node (UTC).
 	CurrentTime uint64 `protobuf:"varint,16,opt,name=current_time,json=currentTime,proto3" json:"current_time,omitempty"`
 	// Name of the P2P network.
-	NetworkName   string `protobuf:"bytes,17,opt,name=network_name,json=networkName,proto3" json:"network_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	NetworkName string `protobuf:"bytes,17,opt,name=network_name,json=networkName,proto3" json:"network_name,omitempty"`
+	// List of validator addresses configured on this node.
+	ValidatorAddresses []string `protobuf:"bytes,18,rep,name=validator_addresses,json=validatorAddresses,proto3" json:"validator_addresses,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GetNodeInfoResponse) Reset() {
@@ -465,6 +467,13 @@ func (x *GetNodeInfoResponse) GetNetworkName() string {
 		return x.NetworkName
 	}
 	return ""
+}
+
+func (x *GetNodeInfoResponse) GetValidatorAddresses() []string {
+	if x != nil {
+		return x.ValidatorAddresses
+	}
+	return nil
 }
 
 // ZMQPublisherInfo contains information about a ZeroMQ publisher.
@@ -1021,7 +1030,7 @@ const file_network_proto_rawDesc = "" +
 	"\x14include_disconnected\x18\x01 \x01(\bR\x13includeDisconnected\";\n" +
 	"\x11ListPeersResponse\x12&\n" +
 	"\x05peers\x18\x01 \x03(\v2\x10.pactus.PeerInfoR\x05peers\"\x14\n" +
-	"\x12GetNodeInfoRequest\"\x8e\x04\n" +
+	"\x12GetNodeInfoRequest\"\xbf\x04\n" +
 	"\x13GetNodeInfoResponse\x12\x18\n" +
 	"\amoniker\x18\x01 \x01(\tR\amoniker\x12\x14\n" +
 	"\x05agent\x18\x02 \x01(\tR\x05agent\x12\x17\n" +
@@ -1038,7 +1047,8 @@ const file_network_proto_rawDesc = "" +
 	"\x0fconnection_info\x18\x0e \x01(\v2\x16.pactus.ConnectionInfoR\x0econnectionInfo\x12?\n" +
 	"\x0ezmq_publishers\x18\x0f \x03(\v2\x18.pactus.ZMQPublisherInfoR\rzmqPublishers\x12!\n" +
 	"\fcurrent_time\x18\x10 \x01(\x04R\vcurrentTime\x12!\n" +
-	"\fnetwork_name\x18\x11 \x01(\tR\vnetworkName\"T\n" +
+	"\fnetwork_name\x18\x11 \x01(\tR\vnetworkName\x12/\n" +
+	"\x13validator_addresses\x18\x12 \x03(\tR\x12validatorAddresses\"T\n" +
 	"\x10ZMQPublisherInfo\x12\x14\n" +
 	"\x05topic\x18\x01 \x01(\tR\x05topic\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\x12\x10\n" +

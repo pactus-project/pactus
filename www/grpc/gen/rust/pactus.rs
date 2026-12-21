@@ -1264,6 +1264,9 @@ pub struct GetNodeInfoResponse {
     /// Name of the P2P network.
     #[prost(string, tag="17")]
     pub network_name: ::prost::alloc::string::String,
+    /// List of validator addresses configured on this node.
+    #[prost(string, repeated, tag="18")]
+    pub validator_addresses: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// ZMQPublisherInfo contains information about a ZeroMQ publisher.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

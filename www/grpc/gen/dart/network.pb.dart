@@ -331,6 +331,7 @@ class GetNodeInfoResponse extends $pb.GeneratedMessage {
     $core.Iterable<ZMQPublisherInfo>? zmqPublishers,
     $fixnum.Int64? currentTime,
     $core.String? networkName,
+    $core.Iterable<$core.String>? validatorAddresses,
   }) {
     final result = GetNodeInfoResponse._();
     if (moniker != null) result.moniker = moniker;
@@ -347,6 +348,8 @@ class GetNodeInfoResponse extends $pb.GeneratedMessage {
     if (zmqPublishers != null) result.zmqPublishers.addAll(zmqPublishers);
     if (currentTime != null) result.currentTime = currentTime;
     if (networkName != null) result.networkName = networkName;
+    if (validatorAddresses != null)
+      result.validatorAddresses.addAll(validatorAddresses);
     return result;
   }
 
@@ -383,6 +386,7 @@ class GetNodeInfoResponse extends $pb.GeneratedMessage {
         16, _omitFieldNames ? '' : 'currentTime', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
     ..aOS(17, _omitFieldNames ? '' : 'networkName')
+    ..pPS(18, _omitFieldNames ? '' : 'validatorAddresses')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -531,6 +535,10 @@ class GetNodeInfoResponse extends $pb.GeneratedMessage {
   $core.bool hasNetworkName() => $_has(13);
   @$pb.TagNumber(17)
   void clearNetworkName() => $_clearField(17);
+
+  /// List of validator addresses configured on this node.
+  @$pb.TagNumber(18)
+  $pb.PbList<$core.String> get validatorAddresses => $_getList(14);
 }
 
 /// ZMQPublisherInfo contains information about a ZeroMQ publisher.

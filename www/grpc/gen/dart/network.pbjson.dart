@@ -148,6 +148,13 @@ const GetNodeInfoResponse$json = {
     },
     {'1': 'current_time', '3': 16, '4': 1, '5': 4, '10': 'currentTime'},
     {'1': 'network_name', '3': 17, '4': 1, '5': 9, '10': 'networkName'},
+    {
+      '1': 'validator_addresses',
+      '3': 18,
+      '4': 3,
+      '5': 9,
+      '10': 'validatorAddresses'
+    },
   ],
 };
 
@@ -162,7 +169,8 @@ final $typed_data.Uint8List getNodeInfoResponseDescriptor = $convert.base64Decod
     'bmVjdGlvbl9pbmZvGA4gASgLMhYucGFjdHVzLkNvbm5lY3Rpb25JbmZvUg5jb25uZWN0aW9uSW'
     '5mbxI/Cg56bXFfcHVibGlzaGVycxgPIAMoCzIYLnBhY3R1cy5aTVFQdWJsaXNoZXJJbmZvUg16'
     'bXFQdWJsaXNoZXJzEiEKDGN1cnJlbnRfdGltZRgQIAEoBFILY3VycmVudFRpbWUSIQoMbmV0d2'
-    '9ya19uYW1lGBEgASgJUgtuZXR3b3JrTmFtZQ==');
+    '9ya19uYW1lGBEgASgJUgtuZXR3b3JrTmFtZRIvChN2YWxpZGF0b3JfYWRkcmVzc2VzGBIgAygJ'
+    'UhJ2YWxpZGF0b3JBZGRyZXNzZXM=');
 
 @$core.Deprecated('Use zMQPublisherInfoDescriptor instead')
 const ZMQPublisherInfo$json = {

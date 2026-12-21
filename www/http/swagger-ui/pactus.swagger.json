@@ -2539,6 +2539,13 @@
         "networkName": {
           "type": "string",
           "description": "Name of the P2P network."
+        },
+        "validatorAddresses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of validator addresses configured on this node."
         }
       },
       "description": "Response message contains information about a specific node in the network."
