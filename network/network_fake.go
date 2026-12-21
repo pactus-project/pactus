@@ -24,21 +24,23 @@ type FakeNetwork struct {
 	*MockNetwork
 	*testsuite.TestSuite
 
-	lk        sync.RWMutex
-	ID        lp2ppeer.ID
-	PublishCh chan PublishData
-	EventPipe pipeline.Pipeline[Event]
-	OtherNets map[lp2ppeer.ID]*FakeNetwork
+	lk              sync.RWMutex
+	ID              lp2ppeer.ID
+	PublishCh       chan PublishData
+	EventPipe       pipeline.Pipeline[Event]
+	OtherNets       map[lp2ppeer.ID]*FakeNetwork
+	StreamSizeLimit int
 }
 
 func NewFakeNetwork(ts *testsuite.TestSuite, pid lp2ppeer.ID) *FakeNetwork {
 	fake := &FakeNetwork{
-		MockNetwork: NewMockNetwork(ts.MockController()),
-		TestSuite:   ts,
-		PublishCh:   make(chan PublishData, 100),
-		EventPipe:   pipeline.New[Event](context.Background()),
-		OtherNets:   make(map[lp2ppeer.ID]*FakeNetwork),
-		ID:          pid,
+		MockNetwork:     NewMockNetwork(ts.MockController()),
+		TestSuite:       ts,
+		PublishCh:       make(chan PublishData, 100),
+		EventPipe:       pipeline.New[Event](context.Background()),
+		OtherNets:       make(map[lp2ppeer.ID]*FakeNetwork),
+		ID:              pid,
+		StreamSizeLimit: DefaultConfig().MaxStreamMessageSize,
 	}
 
 	fake.EXPECT().Start().Return(nil).AnyTimes()
@@ -63,12 +65,16 @@ func NewFakeNetwork(ts *testsuite.TestSuite, pid lp2ppeer.ID) *FakeNetwork {
 }
 
 func (fake *FakeNetwork) sendTo(data []byte, pid lp2pcore.PeerID) {
-	fake.lk.RLock()
-	defer fake.lk.RUnlock()
+	fake.deliverDirect(data, pid)
+	fake.PublishCh <- PublishData{Data: data, Target: &pid}
+}
 
+func (fake *FakeNetwork) deliverDirect(data []byte, pid lp2pcore.PeerID) {
+	fake.lk.RLock()
 	net, exists := fake.OtherNets[pid]
+	fake.lk.RUnlock()
+
 	if exists {
-		// direct message
 		event := &StreamMessage{
 			From:   fake.ID,
 			Reader: io.NopCloser(bytes.NewReader(data)),
@@ -76,11 +82,44 @@ func (fake *FakeNetwork) sendTo(data []byte, pid lp2pcore.PeerID) {
 
 		net.EventPipe.Send(event)
 	}
+}
 
-	fake.PublishCh <- PublishData{
+func (fake *FakeNetwork) MaxStreamMessageSize() int {
+	return fake.StreamSizeLimit
+}
+
+func (fake *FakeNetwork) TrySendTo(data []byte, pid lp2pcore.PeerID) error {
+	select {
+	case fake.PublishCh <- PublishData{
 		Data:   data,
 		Target: &pid,
+	}:
+	default:
+		return ErrSendQueueFull
 	}
+
+	fake.deliverDirect(data, pid)
+
+	return nil
+}
+
+func (fake *FakeNetwork) SendToContext(ctx context.Context, data []byte, pid lp2pcore.PeerID) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case fake.PublishCh <- PublishData{
+		Data:   data,
+		Target: &pid,
+	}:
+	}
+
+	fake.deliverDirect(data, pid)
+
+	return nil
 }
 
 func (fake *FakeNetwork) broadcast(data []byte, _ TopicID) {
