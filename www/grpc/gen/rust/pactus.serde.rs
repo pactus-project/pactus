@@ -5799,6 +5799,9 @@ impl serde::Serialize for GetNodeInfoResponse {
         if !self.network_name.is_empty() {
             len += 1;
         }
+        if !self.validator_addresses.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("pactus.GetNodeInfoResponse", len)?;
         if !self.moniker.is_empty() {
             struct_ser.serialize_field("moniker", &self.moniker)?;
@@ -5846,6 +5849,9 @@ impl serde::Serialize for GetNodeInfoResponse {
         if !self.network_name.is_empty() {
             struct_ser.serialize_field("networkName", &self.network_name)?;
         }
+        if !self.validator_addresses.is_empty() {
+            struct_ser.serialize_field("validatorAddresses", &self.validator_addresses)?;
+        }
         struct_ser.end()
     }
 }
@@ -5879,6 +5885,8 @@ impl<'de> serde::Deserialize<'de> for GetNodeInfoResponse {
             "currentTime",
             "network_name",
             "networkName",
+            "validator_addresses",
+            "validatorAddresses",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -5897,6 +5905,7 @@ impl<'de> serde::Deserialize<'de> for GetNodeInfoResponse {
             ZmqPublishers,
             CurrentTime,
             NetworkName,
+            ValidatorAddresses,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -5932,6 +5941,7 @@ impl<'de> serde::Deserialize<'de> for GetNodeInfoResponse {
                             "zmqPublishers" | "zmq_publishers" => Ok(GeneratedField::ZmqPublishers),
                             "currentTime" | "current_time" => Ok(GeneratedField::CurrentTime),
                             "networkName" | "network_name" => Ok(GeneratedField::NetworkName),
+                            "validatorAddresses" | "validator_addresses" => Ok(GeneratedField::ValidatorAddresses),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -5965,6 +5975,7 @@ impl<'de> serde::Deserialize<'de> for GetNodeInfoResponse {
                 let mut zmq_publishers__ = None;
                 let mut current_time__ = None;
                 let mut network_name__ = None;
+                let mut validator_addresses__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Moniker => {
@@ -6059,6 +6070,12 @@ impl<'de> serde::Deserialize<'de> for GetNodeInfoResponse {
                             }
                             network_name__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ValidatorAddresses => {
+                            if validator_addresses__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("validatorAddresses"));
+                            }
+                            validator_addresses__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetNodeInfoResponse {
@@ -6076,6 +6093,7 @@ impl<'de> serde::Deserialize<'de> for GetNodeInfoResponse {
                     zmq_publishers: zmq_publishers__.unwrap_or_default(),
                     current_time: current_time__.unwrap_or_default(),
                     network_name: network_name__.unwrap_or_default(),
+                    validator_addresses: validator_addresses__.unwrap_or_default(),
                 })
             }
         }

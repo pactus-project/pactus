@@ -4311,6 +4311,13 @@ maximum number of messages to queue before dropping older ones.
   Name of the P2P network.
     </td>
   </tr>
+   <tr>
+    <td class="fw-bold">validator_addresses</td>
+    <td>repeated string</td>
+    <td>
+  List of validator addresses configured on this node.
+    </td>
+  </tr>
    </tbody>
 </table>
 

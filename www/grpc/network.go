@@ -60,6 +60,13 @@ func (s *networkServer) GetNodeInfo(_ context.Context,
 		})
 	}
 
+	instances := s.consMgr.Instances()
+	resp.ValidatorAddresses = make([]string, 0, len(instances))
+	for _, instance := range instances {
+		resp.ValidatorAddresses = append(resp.ValidatorAddresses,
+			instance.ConsensusKey().ValidatorAddress().String())
+	}
+
 	return resp, nil
 }
 

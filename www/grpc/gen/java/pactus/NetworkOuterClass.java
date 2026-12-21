@@ -3481,6 +3481,47 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
      */
     com.google.protobuf.ByteString
         getNetworkNameBytes();
+
+    /**
+     * <pre>
+     * List of validator addresses configured on this node.
+     * </pre>
+     *
+     * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+     * @return A list containing the validatorAddresses.
+     */
+    java.util.List<java.lang.String>
+        getValidatorAddressesList();
+    /**
+     * <pre>
+     * List of validator addresses configured on this node.
+     * </pre>
+     *
+     * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+     * @return The count of validatorAddresses.
+     */
+    int getValidatorAddressesCount();
+    /**
+     * <pre>
+     * List of validator addresses configured on this node.
+     * </pre>
+     *
+     * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+     * @param index The index of the element to return.
+     * @return The validatorAddresses at the given index.
+     */
+    java.lang.String getValidatorAddresses(int index);
+    /**
+     * <pre>
+     * List of validator addresses configured on this node.
+     * </pre>
+     *
+     * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the validatorAddresses at the given index.
+     */
+    com.google.protobuf.ByteString
+        getValidatorAddressesBytes(int index);
   }
   /**
    * <pre>
@@ -3519,6 +3560,8 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
           com.google.protobuf.LazyStringArrayList.emptyList();
       zmqPublishers_ = java.util.Collections.emptyList();
       networkName_ = "";
+      validatorAddresses_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
     }
 
     public static final com.google.protobuf.Descriptors.Descriptor
@@ -4087,6 +4130,59 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
       }
     }
 
+    public static final int VALIDATOR_ADDRESSES_FIELD_NUMBER = 18;
+    @SuppressWarnings("serial")
+    private com.google.protobuf.LazyStringArrayList validatorAddresses_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    /**
+     * <pre>
+     * List of validator addresses configured on this node.
+     * </pre>
+     *
+     * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+     * @return A list containing the validatorAddresses.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getValidatorAddressesList() {
+      return validatorAddresses_;
+    }
+    /**
+     * <pre>
+     * List of validator addresses configured on this node.
+     * </pre>
+     *
+     * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+     * @return The count of validatorAddresses.
+     */
+    public int getValidatorAddressesCount() {
+      return validatorAddresses_.size();
+    }
+    /**
+     * <pre>
+     * List of validator addresses configured on this node.
+     * </pre>
+     *
+     * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+     * @param index The index of the element to return.
+     * @return The validatorAddresses at the given index.
+     */
+    public java.lang.String getValidatorAddresses(int index) {
+      return validatorAddresses_.get(index);
+    }
+    /**
+     * <pre>
+     * List of validator addresses configured on this node.
+     * </pre>
+     *
+     * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the validatorAddresses at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getValidatorAddressesBytes(int index) {
+      return validatorAddresses_.getByteString(index);
+    }
+
     private byte memoizedIsInitialized = -1;
     @java.lang.Override
     public final boolean isInitialized() {
@@ -4142,6 +4238,9 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
       }
       if (!com.google.protobuf.GeneratedMessage.isStringEmpty(networkName_)) {
         com.google.protobuf.GeneratedMessage.writeString(output, 17, networkName_);
+      }
+      for (int i = 0; i < validatorAddresses_.size(); i++) {
+        com.google.protobuf.GeneratedMessage.writeString(output, 18, validatorAddresses_.getRaw(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -4210,6 +4309,14 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
       if (!com.google.protobuf.GeneratedMessage.isStringEmpty(networkName_)) {
         size += com.google.protobuf.GeneratedMessage.computeStringSize(17, networkName_);
       }
+      {
+        int dataSize = 0;
+        for (int i = 0; i < validatorAddresses_.size(); i++) {
+          dataSize += computeStringSizeNoTag(validatorAddresses_.getRaw(i));
+        }
+        size += dataSize;
+        size += 2 * getValidatorAddressesList().size();
+      }
       return size;
     }
     @java.lang.Override
@@ -4266,6 +4373,8 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
           != other.getCurrentTime()) return false;
       if (!getNetworkName()
           .equals(other.getNetworkName())) return false;
+      if (!getValidatorAddressesList()
+          .equals(other.getValidatorAddressesList())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -4316,6 +4425,10 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
           getCurrentTime());
       hash = (37 * hash) + NETWORK_NAME_FIELD_NUMBER;
       hash = (53 * hash) + getNetworkName().hashCode();
+      if (getValidatorAddressesCount() > 0) {
+        hash = (37 * hash) + VALIDATOR_ADDRESSES_FIELD_NUMBER;
+        hash = (53 * hash) + getValidatorAddressesList().hashCode();
+      }
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
       return hash;
@@ -4484,6 +4597,8 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
         bitField0_ = (bitField0_ & ~0x00000800);
         currentTime_ = 0L;
         networkName_ = "";
+        validatorAddresses_ =
+            com.google.protobuf.LazyStringArrayList.emptyList();
         return this;
       }
 
@@ -4574,6 +4689,10 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
         }
         if (((from_bitField0_ & 0x00002000) != 0)) {
           result.networkName_ = networkName_;
+        }
+        if (((from_bitField0_ & 0x00004000) != 0)) {
+          validatorAddresses_.makeImmutable();
+          result.validatorAddresses_ = validatorAddresses_;
         }
         result.bitField0_ |= to_bitField0_;
       }
@@ -4681,6 +4800,16 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
           bitField0_ |= 0x00002000;
           onChanged();
         }
+        if (!other.validatorAddresses_.isEmpty()) {
+          if (validatorAddresses_.isEmpty()) {
+            validatorAddresses_ = other.validatorAddresses_;
+            bitField0_ |= 0x00004000;
+          } else {
+            ensureValidatorAddressesIsMutable();
+            validatorAddresses_.addAll(other.validatorAddresses_);
+          }
+          onChanged();
+        }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
         return this;
@@ -4785,6 +4914,11 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
                 bitField0_ |= 0x00002000;
                 break;
               } // case 138
+              case 146: {
+                ensureValidatorAddressesIsMutable();
+                validatorAddresses_.add(input.readStringRequireUtf8());
+                break;
+              } // case 146
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -6281,6 +6415,153 @@ public final class NetworkOuterClass extends com.google.protobuf.GeneratedFile {
         checkByteStringIsUtf8(value);
         networkName_ = value;
         bitField0_ |= 0x00002000;
+        onChanged();
+        return this;
+      }
+
+      private com.google.protobuf.LazyStringArrayList validatorAddresses_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
+      private void ensureValidatorAddressesIsMutable() {
+        if (!validatorAddresses_.isModifiable()) {
+          validatorAddresses_ = new com.google.protobuf.LazyStringArrayList(validatorAddresses_);
+        }
+        bitField0_ |= 0x00004000;
+      }
+      /**
+       * <pre>
+       * List of validator addresses configured on this node.
+       * </pre>
+       *
+       * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+       * @return A list containing the validatorAddresses.
+       */
+      public com.google.protobuf.ProtocolStringList
+          getValidatorAddressesList() {
+        validatorAddresses_.makeImmutable();
+        return validatorAddresses_;
+      }
+      /**
+       * <pre>
+       * List of validator addresses configured on this node.
+       * </pre>
+       *
+       * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+       * @return The count of validatorAddresses.
+       */
+      public int getValidatorAddressesCount() {
+        return validatorAddresses_.size();
+      }
+      /**
+       * <pre>
+       * List of validator addresses configured on this node.
+       * </pre>
+       *
+       * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+       * @param index The index of the element to return.
+       * @return The validatorAddresses at the given index.
+       */
+      public java.lang.String getValidatorAddresses(int index) {
+        return validatorAddresses_.get(index);
+      }
+      /**
+       * <pre>
+       * List of validator addresses configured on this node.
+       * </pre>
+       *
+       * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+       * @param index The index of the value to return.
+       * @return The bytes of the validatorAddresses at the given index.
+       */
+      public com.google.protobuf.ByteString
+          getValidatorAddressesBytes(int index) {
+        return validatorAddresses_.getByteString(index);
+      }
+      /**
+       * <pre>
+       * List of validator addresses configured on this node.
+       * </pre>
+       *
+       * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+       * @param index The index to set the value at.
+       * @param value The validatorAddresses to set.
+       * @return This builder for chaining.
+       */
+      public Builder setValidatorAddresses(
+          int index, java.lang.String value) {
+        java.util.Objects.requireNonNull(value);
+        ensureValidatorAddressesIsMutable();
+        validatorAddresses_.set(index, value);
+        bitField0_ |= 0x00004000;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * List of validator addresses configured on this node.
+       * </pre>
+       *
+       * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+       * @param value The validatorAddresses to add.
+       * @return This builder for chaining.
+       */
+      public Builder addValidatorAddresses(
+          java.lang.String value) {
+        java.util.Objects.requireNonNull(value);
+        ensureValidatorAddressesIsMutable();
+        validatorAddresses_.add(value);
+        bitField0_ |= 0x00004000;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * List of validator addresses configured on this node.
+       * </pre>
+       *
+       * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+       * @param values The validatorAddresses to add.
+       * @return This builder for chaining.
+       */
+      public Builder addAllValidatorAddresses(
+          java.lang.Iterable<java.lang.String> values) {
+        ensureValidatorAddressesIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, validatorAddresses_);
+        bitField0_ |= 0x00004000;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * List of validator addresses configured on this node.
+       * </pre>
+       *
+       * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearValidatorAddresses() {
+        validatorAddresses_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
+        bitField0_ = (bitField0_ & ~0x00004000);;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * List of validator addresses configured on this node.
+       * </pre>
+       *
+       * <code>repeated string validator_addresses = 18 [json_name = "validatorAddresses"];</code>
+       * @param value The bytes of the validatorAddresses to add.
+       * @return This builder for chaining.
+       */
+      public Builder addValidatorAddressesBytes(
+          com.google.protobuf.ByteString value) {
+        java.util.Objects.requireNonNull(value);
+        checkByteStringIsUtf8(value);
+        ensureValidatorAddressesIsMutable();
+        validatorAddresses_.add(value);
+        bitField0_ |= 0x00004000;
         onChanged();
         return this;
       }
@@ -14450,7 +14731,7 @@ pactus.NetworkOuterClass.CounterInfo defaultValue) {
       "nclude_disconnected\030\001 \001(\010R\023includeDiscon" +
       "nected\";\n\021ListPeersResponse\022&\n\005peers\030\001 \003" +
       "(\0132\020.pactus.PeerInfoR\005peers\"\024\n\022GetNodeIn" +
-      "foRequest\"\216\004\n\023GetNodeInfoResponse\022\030\n\007mon" +
+      "foRequest\"\277\004\n\023GetNodeInfoResponse\022\030\n\007mon" +
       "iker\030\001 \001(\tR\007moniker\022\024\n\005agent\030\002 \001(\tR\005agen" +
       "t\022\027\n\007peer_id\030\003 \001(\tR\006peerId\022\035\n\nstarted_at" +
       "\030\004 \001(\004R\tstartedAt\022\"\n\014reachability\030\005 \001(\tR" +
@@ -14463,55 +14744,56 @@ pactus.NetworkOuterClass.CounterInfo defaultValue) {
       "nfo\022?\n\016zmq_publishers\030\017 \003(\0132\030.pactus.ZMQ" +
       "PublisherInfoR\rzmqPublishers\022!\n\014current_" +
       "time\030\020 \001(\004R\013currentTime\022!\n\014network_name\030" +
-      "\021 \001(\tR\013networkName\"T\n\020ZMQPublisherInfo\022\024" +
-      "\n\005topic\030\001 \001(\tR\005topic\022\030\n\007address\030\002 \001(\tR\007a" +
-      "ddress\022\020\n\003hwm\030\003 \001(\005R\003hwm\"\205\005\n\010PeerInfo\022\026\n" +
-      "\006status\030\001 \001(\005R\006status\022\030\n\007moniker\030\002 \001(\tR\007" +
-      "moniker\022\024\n\005agent\030\003 \001(\tR\005agent\022\027\n\007peer_id" +
-      "\030\004 \001(\tR\006peerId\022%\n\016consensus_keys\030\005 \003(\tR\r" +
-      "consensusKeys\022/\n\023consensus_addresses\030\006 \003" +
-      "(\tR\022consensusAddresses\022\032\n\010services\030\007 \001(\r" +
-      "R\010services\022&\n\017last_block_hash\030\010 \001(\tR\rlas" +
-      "tBlockHash\022\026\n\006height\030\t \001(\rR\006height\022\033\n\tla" +
-      "st_sent\030\n \001(\003R\010lastSent\022#\n\rlast_received" +
-      "\030\013 \001(\003R\014lastReceived\022\030\n\007address\030\014 \001(\tR\007a" +
-      "ddress\022/\n\tdirection\030\r \001(\0162\021.pactus.Direc" +
-      "tionR\tdirection\022\034\n\tprotocols\030\016 \003(\tR\tprot" +
-      "ocols\022%\n\016total_sessions\030\017 \001(\005R\rtotalSess" +
-      "ions\022-\n\022completed_sessions\030\020 \001(\005R\021comple" +
-      "tedSessions\0223\n\013metric_info\030\021 \001(\0132\022.pactu" +
-      "s.MetricInfoR\nmetricInfo\022.\n\023outbound_hel" +
-      "lo_sent\030\022 \001(\010R\021outboundHelloSent\"\226\001\n\016Con" +
-      "nectionInfo\022 \n\013connections\030\001 \001(\004R\013connec" +
-      "tions\022/\n\023inbound_connections\030\002 \001(\004R\022inbo" +
-      "undConnections\0221\n\024outbound_connections\030\003" +
-      " \001(\004R\023outboundConnections\"\200\004\n\nMetricInfo" +
-      "\0228\n\rtotal_invalid\030\001 \001(\0132\023.pactus.Counter" +
-      "InfoR\014totalInvalid\0222\n\ntotal_sent\030\002 \001(\0132\023" +
-      ".pactus.CounterInfoR\ttotalSent\022:\n\016total_" +
-      "received\030\003 \001(\0132\023.pactus.CounterInfoR\rtot" +
-      "alReceived\022F\n\014message_sent\030\004 \003(\0132#.pactu" +
-      "s.MetricInfo.MessageSentEntryR\013messageSe" +
-      "nt\022R\n\020message_received\030\005 \003(\0132\'.pactus.Me" +
-      "tricInfo.MessageReceivedEntryR\017messageRe" +
-      "ceived\032S\n\020MessageSentEntry\022\020\n\003key\030\001 \001(\005R" +
-      "\003key\022)\n\005value\030\002 \001(\0132\023.pactus.CounterInfo" +
-      "R\005value:\0028\001\032W\n\024MessageReceivedEntry\022\020\n\003k" +
+      "\021 \001(\tR\013networkName\022/\n\023validator_addresse" +
+      "s\030\022 \003(\tR\022validatorAddresses\"T\n\020ZMQPublis" +
+      "herInfo\022\024\n\005topic\030\001 \001(\tR\005topic\022\030\n\007address" +
+      "\030\002 \001(\tR\007address\022\020\n\003hwm\030\003 \001(\005R\003hwm\"\205\005\n\010Pe" +
+      "erInfo\022\026\n\006status\030\001 \001(\005R\006status\022\030\n\007monike" +
+      "r\030\002 \001(\tR\007moniker\022\024\n\005agent\030\003 \001(\tR\005agent\022\027" +
+      "\n\007peer_id\030\004 \001(\tR\006peerId\022%\n\016consensus_key" +
+      "s\030\005 \003(\tR\rconsensusKeys\022/\n\023consensus_addr" +
+      "esses\030\006 \003(\tR\022consensusAddresses\022\032\n\010servi" +
+      "ces\030\007 \001(\rR\010services\022&\n\017last_block_hash\030\010" +
+      " \001(\tR\rlastBlockHash\022\026\n\006height\030\t \001(\rR\006hei" +
+      "ght\022\033\n\tlast_sent\030\n \001(\003R\010lastSent\022#\n\rlast" +
+      "_received\030\013 \001(\003R\014lastReceived\022\030\n\007address" +
+      "\030\014 \001(\tR\007address\022/\n\tdirection\030\r \001(\0162\021.pac" +
+      "tus.DirectionR\tdirection\022\034\n\tprotocols\030\016 " +
+      "\003(\tR\tprotocols\022%\n\016total_sessions\030\017 \001(\005R\r" +
+      "totalSessions\022-\n\022completed_sessions\030\020 \001(" +
+      "\005R\021completedSessions\0223\n\013metric_info\030\021 \001(" +
+      "\0132\022.pactus.MetricInfoR\nmetricInfo\022.\n\023out" +
+      "bound_hello_sent\030\022 \001(\010R\021outboundHelloSen" +
+      "t\"\226\001\n\016ConnectionInfo\022 \n\013connections\030\001 \001(" +
+      "\004R\013connections\022/\n\023inbound_connections\030\002 " +
+      "\001(\004R\022inboundConnections\0221\n\024outbound_conn" +
+      "ections\030\003 \001(\004R\023outboundConnections\"\200\004\n\nM" +
+      "etricInfo\0228\n\rtotal_invalid\030\001 \001(\0132\023.pactu" +
+      "s.CounterInfoR\014totalInvalid\0222\n\ntotal_sen" +
+      "t\030\002 \001(\0132\023.pactus.CounterInfoR\ttotalSent\022" +
+      ":\n\016total_received\030\003 \001(\0132\023.pactus.Counter" +
+      "InfoR\rtotalReceived\022F\n\014message_sent\030\004 \003(" +
+      "\0132#.pactus.MetricInfo.MessageSentEntryR\013" +
+      "messageSent\022R\n\020message_received\030\005 \003(\0132\'." +
+      "pactus.MetricInfo.MessageReceivedEntryR\017" +
+      "messageReceived\032S\n\020MessageSentEntry\022\020\n\003k" +
       "ey\030\001 \001(\005R\003key\022)\n\005value\030\002 \001(\0132\023.pactus.Co" +
-      "unterInfoR\005value:\0028\001\"=\n\013CounterInfo\022\024\n\005b" +
-      "ytes\030\001 \001(\004R\005bytes\022\030\n\007bundles\030\002 \001(\004R\007bund" +
-      "les\"\r\n\013PingRequest\"\016\n\014PingResponse*Q\n\tDi" +
-      "rection\022\025\n\021DIRECTION_UNKNOWN\020\000\022\025\n\021DIRECT" +
-      "ION_INBOUND\020\001\022\026\n\022DIRECTION_OUTBOUND\020\0022\227\002" +
-      "\n\007Network\022O\n\016GetNetworkInfo\022\035.pactus.Get" +
-      "NetworkInfoRequest\032\036.pactus.GetNetworkIn" +
-      "foResponse\022@\n\tListPeers\022\030.pactus.ListPee" +
-      "rsRequest\032\031.pactus.ListPeersResponse\022F\n\013" +
-      "GetNodeInfo\022\032.pactus.GetNodeInfoRequest\032" +
-      "\033.pactus.GetNodeInfoResponse\0221\n\004Ping\022\023.p" +
-      "actus.PingRequest\032\024.pactus.PingResponseB" +
-      ":\n\006pactusZ0github.com/pactus-project/pac" +
-      "tus/www/grpc/pactusb\006proto3"
+      "unterInfoR\005value:\0028\001\032W\n\024MessageReceivedE" +
+      "ntry\022\020\n\003key\030\001 \001(\005R\003key\022)\n\005value\030\002 \001(\0132\023." +
+      "pactus.CounterInfoR\005value:\0028\001\"=\n\013Counter" +
+      "Info\022\024\n\005bytes\030\001 \001(\004R\005bytes\022\030\n\007bundles\030\002 " +
+      "\001(\004R\007bundles\"\r\n\013PingRequest\"\016\n\014PingRespo" +
+      "nse*Q\n\tDirection\022\025\n\021DIRECTION_UNKNOWN\020\000\022" +
+      "\025\n\021DIRECTION_INBOUND\020\001\022\026\n\022DIRECTION_OUTB" +
+      "OUND\020\0022\227\002\n\007Network\022O\n\016GetNetworkInfo\022\035.p" +
+      "actus.GetNetworkInfoRequest\032\036.pactus.Get" +
+      "NetworkInfoResponse\022@\n\tListPeers\022\030.pactu" +
+      "s.ListPeersRequest\032\031.pactus.ListPeersRes" +
+      "ponse\022F\n\013GetNodeInfo\022\032.pactus.GetNodeInf" +
+      "oRequest\032\033.pactus.GetNodeInfoResponse\0221\n" +
+      "\004Ping\022\023.pactus.PingRequest\032\024.pactus.Ping" +
+      "ResponseB:\n\006pactusZ0github.com/pactus-pr" +
+      "oject/pactus/www/grpc/pactusb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -14552,7 +14834,7 @@ pactus.NetworkOuterClass.CounterInfo defaultValue) {
     internal_static_pactus_GetNodeInfoResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_pactus_GetNodeInfoResponse_descriptor,
-        new java.lang.String[] { "Moniker", "Agent", "PeerId", "StartedAt", "Reachability", "Services", "ServicesNames", "LocalAddrs", "Protocols", "ClockOffset", "ConnectionInfo", "ZmqPublishers", "CurrentTime", "NetworkName", });
+        new java.lang.String[] { "Moniker", "Agent", "PeerId", "StartedAt", "Reachability", "Services", "ServicesNames", "LocalAddrs", "Protocols", "ClockOffset", "ConnectionInfo", "ZmqPublishers", "CurrentTime", "NetworkName", "ValidatorAddresses", });
     internal_static_pactus_ZMQPublisherInfo_descriptor =
       getDescriptor().getMessageType(6);
     internal_static_pactus_ZMQPublisherInfo_fieldAccessorTable = new

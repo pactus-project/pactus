@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/pactus-project/pactus/consensus"
 	"github.com/pactus-project/pactus/crypto/bls"
 	"github.com/pactus-project/pactus/sync/peerset/peer/service"
 	"github.com/pactus-project/pactus/sync/peerset/peer/status"
@@ -16,14 +17,29 @@ import (
 func TestNodeInfo(t *testing.T) {
 	td := setup(t)
 
+	pub1, _ := td.RandBLSKeyPair()
+	pub2, _ := td.RandBLSKeyPair()
+
+	instance1 := consensus.NewFakeConsensus(td.TestSuite)
+	instance1.EXPECT().ConsensusKey().Return(pub1).AnyTimes()
+
+	instance2 := consensus.NewFakeConsensus(td.TestSuite)
+	instance2.EXPECT().ConsensusKey().Return(pub2).AnyTimes()
+
+	td.gRPCServer.SetConsensusInstances([]consensus.ConsensusReader{instance1, instance2})
+
 	w := httptest.NewRecorder()
 	r := new(http.Request)
 
 	td.httpServer.NodeHandler(w, r)
 
 	assert.Equal(t, 200, w.Code)
-	assert.Contains(t, w.Body.String(), version.NodeAgent.String())
-	assert.Contains(t, w.Body.String(), "zmq_topic")
+	body := w.Body.String()
+	assert.Contains(t, body, version.NodeAgent.String())
+	assert.Contains(t, body, "zmq_topic")
+	assert.Contains(t, body, "Validator Addresses")
+	assert.Contains(t, body, pub1.ValidatorAddress().String())
+	assert.Contains(t, body, pub2.ValidatorAddress().String())
 }
 
 func TestNetworkInfo(t *testing.T) {
