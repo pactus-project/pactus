@@ -258,7 +258,11 @@ func (s *blockchainServer) GetAccount(_ context.Context,
 	}
 	acc, err := s.state.AccountByAddress(addr)
 	if err != nil {
-		return nil, status.Errorf(codes.NotFound, "account not found")
+		if errors.Is(err, store.ErrNotFound) {
+			return nil, status.Errorf(codes.NotFound, "account not found")
+		}
+
+		return nil, status.Errorf(codes.Internal, "unable to read account: %v", err)
 	}
 	res := &pactus.GetAccountResponse{
 		Account: s.accountToProto(addr, acc),

@@ -12,6 +12,7 @@ import (
 	"github.com/pactus-project/pactus/crypto"
 	"github.com/pactus-project/pactus/crypto/bls"
 	"github.com/pactus-project/pactus/genesis"
+	"github.com/pactus-project/pactus/store"
 	"github.com/pactus-project/pactus/types"
 	"github.com/pactus-project/pactus/types/account"
 	"github.com/pactus-project/pactus/types/amount"
@@ -30,6 +31,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type testData struct {
@@ -664,14 +667,27 @@ func TestTotalBalance(t *testing.T) {
 	_, acc1 := td.GenerateTestAccount(testsuite.AccountWithAddress(addr1))
 	_, acc2 := td.GenerateTestAccount(testsuite.AccountWithAddress(addr2))
 
-	td.mockStorage.EXPECT().AllAddresses().Return([]*wtypes.AddressInfo{accInfo1, accInfo2, accInfo3})
+	td.mockStorage.EXPECT().AllAddresses().Return([]*wtypes.AddressInfo{accInfo1, accInfo2})
 	td.mockProvider.EXPECT().GetAccount(accInfo1.Address).Return(acc1, nil)
-	td.mockProvider.EXPECT().GetAccount(accInfo2.Address).Return(acc2, nil)
-	td.mockProvider.EXPECT().GetAccount(accInfo3.Address).Return(nil, errors.New("not found"))
+	td.mockProvider.EXPECT().GetAccount(accInfo2.Address).Return(nil, context.DeadlineExceeded)
 
-	totalBalance, err := td.wallet.TotalBalance()
-	require.NoError(t, err)
-	assert.Equal(t, acc1.Balance()+acc2.Balance(), totalBalance)
+	total, err := td.wallet.TotalBalance()
+	require.ErrorIs(t, err, context.DeadlineExceeded)
+	require.Zero(t, total)
+
+	for _, missing := range []error{
+		fmt.Errorf("lookup: %w", store.ErrNotFound),
+		status.Error(codes.NotFound, "missing"),
+	} {
+		td.mockStorage.EXPECT().AllAddresses().Return([]*wtypes.AddressInfo{accInfo1, accInfo2, accInfo3})
+		td.mockProvider.EXPECT().GetAccount(accInfo1.Address).Return(acc1, nil)
+		td.mockProvider.EXPECT().GetAccount(accInfo2.Address).Return(acc2, nil)
+		td.mockProvider.EXPECT().GetAccount(accInfo3.Address).Return(nil, missing)
+
+		total, err = td.wallet.TotalBalance()
+		require.NoError(t, err)
+		require.Equal(t, acc1.Balance()+acc2.Balance(), total)
+	}
 }
 
 func TestTotalStake(t *testing.T) {
@@ -689,14 +705,27 @@ func TestTotalStake(t *testing.T) {
 	val1 := td.GenerateTestValidator(testsuite.ValidatorWithPublicKey(pub1))
 	val2 := td.GenerateTestValidator(testsuite.ValidatorWithPublicKey(pub2))
 
-	td.mockStorage.EXPECT().AllAddresses().Return([]*wtypes.AddressInfo{valInfo1, valInfo2, valInfo3})
+	td.mockStorage.EXPECT().AllAddresses().Return([]*wtypes.AddressInfo{valInfo1, valInfo2})
 	td.mockProvider.EXPECT().GetValidator(valInfo1.Address).Return(val1, nil)
-	td.mockProvider.EXPECT().GetValidator(valInfo2.Address).Return(val2, nil)
-	td.mockProvider.EXPECT().GetValidator(valInfo3.Address).Return(nil, errors.New("not found"))
+	td.mockProvider.EXPECT().GetValidator(valInfo2.Address).Return(nil, context.DeadlineExceeded)
 
-	stake, err := td.wallet.TotalStake()
-	require.NoError(t, err)
-	require.Equal(t, val1.Stake()+val2.Stake(), stake)
+	total, err := td.wallet.TotalStake()
+	require.ErrorIs(t, err, context.DeadlineExceeded)
+	require.Zero(t, total)
+
+	for _, missing := range []error{
+		fmt.Errorf("lookup: %w", store.ErrNotFound),
+		status.Error(codes.NotFound, "missing"),
+	} {
+		td.mockStorage.EXPECT().AllAddresses().Return([]*wtypes.AddressInfo{valInfo1, valInfo2, valInfo3})
+		td.mockProvider.EXPECT().GetValidator(valInfo1.Address).Return(val1, nil)
+		td.mockProvider.EXPECT().GetValidator(valInfo2.Address).Return(val2, nil)
+		td.mockProvider.EXPECT().GetValidator(valInfo3.Address).Return(nil, missing)
+
+		total, err = td.wallet.TotalStake()
+		require.NoError(t, err)
+		require.Equal(t, val1.Stake()+val2.Stake(), total)
+	}
 }
 
 func TestNeuter(t *testing.T) {
