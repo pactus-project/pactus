@@ -222,25 +222,30 @@ func getDirectionTextWithIcon(dir types.TxDirection) (*gdk.Texture, string) {
 func (c *WalletWidgetController) RefreshInfo() {
 	gtkutil.Logf("refreshing wallet info")
 
-	balance, _ := c.model.TotalBalance()
-	stake, _ := c.model.TotalStake()
-	balanceStr := balance.String()
-	stakeStr := stake.String()
-
+	balanceStr := formatWalletTotal(c.model.TotalBalance())
+	stakeStr := formatWalletTotal(c.model.TotalStake())
 	info, err := c.model.WalletInfo()
-	if err != nil {
-		return
-	}
 
 	gtkutil.IdleAddSync(func() {
+		c.view.LabelTotalBalance.SetText(balanceStr)
+		c.view.LabelTotalStake.SetText(stakeStr)
+		if err != nil {
+			return
+		}
+
 		c.view.LabelDriver.SetText(info.Driver)
 		c.view.BtnUpgradeWallet.SetVisible(types.IsLegacyDriver(info.Driver))
 		c.view.LabelEncrypted.SetText(gtkutil.YesNo(info.Encrypted))
-		c.view.LabelEncrypted.SetText(gtkutil.YesNo(info.Encrypted))
-		c.view.LabelTotalBalance.SetText(balanceStr)
-		c.view.LabelTotalStake.SetText(stakeStr)
 		c.view.LabelDefaultFee.SetText(amount.Amount(info.DefaultFee).String())
 	})
+}
+
+func formatWalletTotal(total amount.Amount, err error) string {
+	if err != nil {
+		return "Unavailable"
+	}
+
+	return total.String()
 }
 
 // upgradeWallet migrates a legacy JSON wallet to the SQLite format.

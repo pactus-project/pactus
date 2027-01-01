@@ -2,6 +2,7 @@ package wallet
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/pactus-project/gopkg/pipeline"
 	"github.com/pactus-project/pactus/crypto"
 	"github.com/pactus-project/pactus/genesis"
+	"github.com/pactus-project/pactus/store"
 	"github.com/pactus-project/pactus/types/amount"
 	"github.com/pactus-project/pactus/types/tx"
 	"github.com/pactus-project/pactus/types/tx/payload"
@@ -340,9 +342,14 @@ func (w *Wallet) TotalBalance() (amount.Amount, error) {
 	infos := w.ListAddresses(OnlyAccountAddresses())
 	for _, info := range infos {
 		acc, err := w.provider.GetAccount(info.Address)
-		if err == nil {
-			totalBalance += acc.Balance()
+		if err != nil {
+			if errors.Is(err, store.ErrNotFound) || status.Code(err) == codes.NotFound {
+				continue
+			}
+
+			return 0, err
 		}
+		totalBalance += acc.Balance()
 	}
 
 	return totalBalance, nil
@@ -380,9 +387,14 @@ func (w *Wallet) TotalStake() (amount.Amount, error) {
 	infos := w.ListAddresses(OnlyValidatorAddresses())
 	for _, info := range infos {
 		val, err := w.provider.GetValidator(info.Address)
-		if err == nil {
-			totalStake += val.Stake()
+		if err != nil {
+			if errors.Is(err, store.ErrNotFound) || status.Code(err) == codes.NotFound {
+				continue
+			}
+
+			return 0, err
 		}
+		totalStake += val.Stake()
 	}
 
 	return totalStake, nil
